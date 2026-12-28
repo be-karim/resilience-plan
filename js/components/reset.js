@@ -1,4 +1,4 @@
-import { DAY_TAGS, NEURO_RESET_EXERCISES, READINESS_LEVELS } from '../data/plan.js';
+import { DAY_TAGS, NEURO_RESET_EXERCISES, READINESS_LEVELS, TENDON_STATUS_LEVELS } from '../data/plan.js';
 import { buildThreePartDetail } from './library.js';
 
 function el(tag, className, text) {
@@ -13,6 +13,7 @@ export function renderResetView({
   checkIn,
   openNeuroIds,
   onSetReadiness,
+  onSetTendonStatus,
   onToggleTag,
   onToggleNeuroOpen,
   onToggleNeuroDone,
@@ -54,6 +55,38 @@ export function renderResetView({
   const activeLvl = READINESS_LEVELS.find((l) => l.key === readiness) || READINESS_LEVELS[0];
   ampelCard.appendChild(el('p', 'ampel-hint', activeLvl.description));
   container.appendChild(ampelCard);
+
+  // 2b. 1-Tipp Morgen-Sehnen-Check (24h-Regel)
+  const tendonStatus = checkIn.tendonStatus || '';
+  const tendonCard = el('section', 'panel-card reset-card-spaced');
+  const tendonHead = el('div', 'panel-head');
+  tendonHead.appendChild(el('h2', 'section-title', 'Morgen-Sehnen-Check (24h-Regel)'));
+  tendonHead.appendChild(el('span', 'section-eyebrow', 'Bizeps · Ellbogen · Achilles'));
+  tendonCard.appendChild(tendonHead);
+
+  const tendonGrid = el('div', 'tendon-grid');
+  for (const t of TENDON_STATUS_LEVELS) {
+    const isSelected = tendonStatus === t.key;
+    const tBtn = el('button', `ampel-btn tendon-btn ampel-btn-${t.color}${isSelected ? ' is-active' : ''}`);
+    tBtn.type = 'button';
+    tBtn.setAttribute('aria-pressed', String(isSelected));
+    tBtn.appendChild(el('span', 'ampel-btn-title', t.label));
+    tBtn.addEventListener('click', () => onSetTendonStatus(isSelected ? '' : t.key, t.label));
+    tendonGrid.appendChild(tBtn);
+  }
+  tendonCard.appendChild(tendonGrid);
+
+  const activeTendon = TENDON_STATUS_LEVELS.find((t) => t.key === tendonStatus);
+  tendonCard.appendChild(
+    el(
+      'p',
+      'ampel-hint',
+      activeTendon
+        ? activeTendon.hint
+        : 'Tippe morgens 1×, wie sich deine Sehnen im Vergleich zu gestern anfühlen.'
+    )
+  );
+  container.appendChild(tendonCard);
 
   // 3. Sofort-Atem-Reset
   const breathCard = el('section', 'panel-card breath-hero-card reset-card-spaced');

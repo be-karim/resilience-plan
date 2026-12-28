@@ -302,40 +302,6 @@ label.file-btn {
   color: var(--text-muted);
 }
 
-.reset-banner {
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-warm-soft);
-  border: 1px solid var(--accent-warm);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.reset-banner-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.86rem;
-  min-width: 0;
-  flex: 1 1 190px;
-}
-
-.sublabel-row {
-  margin: 14px 0 8px;
-}
-
-.mini-heading {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 .tag-picker {
   display: flex;
   flex-wrap: wrap;
@@ -656,69 +622,6 @@ label.file-btn {
   color: var(--text-muted);
 }
 
-/* Neuro-Reset Cards */
-.neuro-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.neuro-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.neuro-card.is-done {
-  border-color: var(--accent);
-}
-
-.neuro-img-btn {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0;
-  background: #f5f3ee;
-  overflow: hidden;
-  cursor: zoom-in;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  max-height: 240px;
-}
-
-.neuro-img-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.neuro-info {
-  min-width: 0;
-}
-
-.neuro-title {
-  margin: 6px 0 2px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.neuro-dose {
-  margin: 0 0 8px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.neuro-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
 /* Exercise Cards */
 .exercise-list {
   display: flex;
@@ -743,6 +646,59 @@ label.file-btn {
 .exercise-card.is-swapped {
   border-color: var(--accent-warm);
 }
+
+.neuro-list { display: flex; flex-direction: column; gap: 10px; }
+.neuro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.ex-head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.swap-action-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.swap-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.swap-banner {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.swap-banner-text { display: flex; flex-direction: column; gap: 2px; }
+.swap-banner-title { font-size: 0.98rem; font-weight: 800; }
+.swap-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.restore-defaults-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.restore-defaults-btn:hover { color: var(--accent); }
+
+.tendon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tendon-btn { min-height: 48px; }
+
+.lib-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lib-detail-actions .btn { flex: 1 1 200px; }
 
 .ex-head {
   display: flex;
@@ -872,8 +828,9 @@ label.file-btn {
   appearance: none;
   -webkit-appearance: none;
   height: 46px;
-  padding: 0 30px 0 12px;
-  line-height: 1.2;
+  padding: 0 28px 0 12px;
+  line-height: 44px;
+  text-align: center;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background-color: var(--surface);
@@ -931,12 +888,6 @@ label.file-btn {
 .in-day-pill {
   background: var(--amber-soft);
   color: var(--amber);
-}
-
-.lib-foot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .ex-title-wrap {
@@ -1062,29 +1013,6 @@ label.file-btn {
   color: var(--accent-warm);
   font-weight: 600;
   margin-top: 2px;
-}
-
-.cue-list {
-  margin: 0 0 10px;
-  padding-left: 18px;
-  font-size: 0.9rem;
-}
-
-.cue-list li {
-  margin-bottom: 4px;
-}
-
-.cue-list.compact {
-  font-size: 0.84rem;
-  margin-bottom: 8px;
-}
-
-.safety-line {
-  margin: 0 0 12px;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  border-left: 3px solid var(--accent-warm);
-  padding-left: 10px;
 }
 
 /* Form Fields */
@@ -1557,41 +1485,6 @@ label.file-btn {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-}
-
-/* Quick Jump Bar */
-.quick-jump-bar {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  margin: 0 -16px 14px;
-  padding: 2px 16px;
-}
-
-.quick-jump-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.quick-jump-btn {
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.quick-jump-btn.is-accent {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--done-text);
 }
 
 /* 3-teilige Textstruktur */
@@ -2108,16 +2001,6 @@ label.file-btn {
 
   .desktop-tabs {
     display: flex;
-  }
-
-  .neuro-card {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-
-  .neuro-img-btn {
-    width: 170px;
-    flex-shrink: 0;
   }
 
   .category-strip-wrap {

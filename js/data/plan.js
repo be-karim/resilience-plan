@@ -26,33 +26,36 @@ export const WARMUP_BLOCK = {
       id: 'wu-breath',
       label: '5 ruhige Nasenatemzüge (4 Sek. ein / 6 Sek. aus)',
       detail: 'Fährt Grundspannung runter, bevor die erste Übung startet.',
-      image: './assets/exercises/neuro-vagus-salamander.png'
+      image: './assets/exercises/neuro-vagus-salamander.jpg'
     }
   ]
 };
 
+export const TENDON_STATUS_LEVELS = [
+  { key: 'free', label: 'Frei', color: 'green', hint: 'Sehnen ruhig — regulärer Plan passt.' },
+  { key: 'stiff', label: 'Leicht steif', color: 'amber', hint: 'Warm-up sauber durchziehen, keine Maximal-Holds erzwingen.' },
+  { key: 'irritated', label: 'Gereizt', color: 'rust', hint: '24h-Regel: Last heute um 20 % senken oder nur sanfte Isometrie.' }
+];
+
 export const LIBRARY_CATEGORIES = [
-  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (Tagesplan, Neuro-Reset & Extras)' },
-  { key: 'shin-splints', label: 'Shin Splints & 50 km', description: 'Schienbein, Soleus, Achillessehne & Fußgewölbe' },
-  { key: 'biceps-elbow', label: 'Bizepssehne & Ellbogen', description: 'Sehnen-Aufbau, Unterarm-Toleranz & Schulter-Entlastung' },
-  { key: 'rotators', label: 'Außen- & Innenrotation', description: 'Klassisch & athletische Alternativen zur Auswahl' },
-  { key: 'lat-axilla', label: 'Lat & Achsel', description: 'Durchblutung, Teres major, Subscapularis & Serratus' },
-  { key: 'posterior-hip', label: 'Hintere Kette & Hüfte', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
-  { key: 'gym-break-budokon', label: 'Animal Flow, Budokon & Turnen', description: 'Animal Movements, Barren, Ringe, Balance & Flows' },
-  { key: 'daily-stretch', label: 'Alltag & Büro', description: 'Ohne Equipment in 60–90 Sek. zwischendurch' },
-  { key: 'neuro-reset', label: 'Nervensystem & Glides', description: 'Sanfte Nerve Glides & Vagus-Down-Regulation' }
+  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (50 Übungen)' },
+  { key: 'shin-splints', label: 'Shin Splints & 50 km', description: 'Schienbein, Soleus, Achillessehne & Sprunggelenk' },
+  { key: 'shoulder-elbow', label: 'Schulter, Bizeps & Achsel', description: 'Rotatoren, Bizepssehne, Ellbogen, Lat & Achsel' },
+  { key: 'posterior-hip', label: 'Hüfte & Hintere Kette', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
+  { key: 'animal-gym', label: 'Animal Flow, Budokon & Turnen', description: 'Animal Movements, Seitkette, Barren, Ringe & Breaking' },
+  { key: 'daily-reset', label: 'Alltag & Neuro-Reset', description: 'Büro-Stretches ohne Equipment, Nerve Glides & Vagus' }
 ];
 
 export const NEURO_RESET_EXERCISES = [
   {
     id: 'neuro-sciatic-glide',
     name: 'Ischias-Nerve-Glide (Slider)',
-    image: './assets/exercises/neuro-sciatic-glide.png',
+    image: './assets/exercises/neuro-sciatic-glide.jpg',
     target: 'Hintere Beinkette',
     dose: '8–10× sehr langsam/Seite',
     defaultDose: '8–10× langsam / Seite',
     tags: ['Nerve Glide', 'Hintere Kette'],
-    libraryCategories: ['neuro-reset', 'posterior-hip', 'daily-stretch'],
+    libraryCategories: ['daily-reset', 'posterior-hip'],
     timerSeconds: 45,
     timerType: 'hold',
     execution: [
@@ -69,12 +72,12 @@ export const NEURO_RESET_EXERCISES = [
   {
     id: 'neuro-median-glide',
     name: 'Arm- & Ellbogen-Nerve-Glide (Medianus)',
-    image: './assets/exercises/neuro-median-glide.png',
+    image: './assets/exercises/neuro-median-glide.jpg',
     target: 'Ellbogen & Bizeps-Kette',
     dose: '8–10× weich/Seite',
     defaultDose: '8–10× weich / Seite',
     tags: ['Nerve Glide', 'Ellbogen'],
-    libraryCategories: ['neuro-reset', 'biceps-elbow', 'daily-stretch'],
+    libraryCategories: ['daily-reset', 'shoulder-elbow'],
     timerSeconds: 45,
     timerType: 'hold',
     execution: [
@@ -91,12 +94,12 @@ export const NEURO_RESET_EXERCISES = [
   {
     id: 'neuro-vagus-salamander',
     name: 'Vagus-Reset: Salamander & 4-8 Atmung',
-    image: './assets/exercises/neuro-vagus-salamander.png',
+    image: './assets/exercises/neuro-vagus-salamander.jpg',
     target: 'Nervensystem-Reset',
     dose: '30–60 Sek./Seite + 2 Min. Atmung',
     defaultDose: '30–60 Sek. / Seite + 2 Min. Atmung',
     tags: ['Vagus', 'Reset'],
-    libraryCategories: ['neuro-reset', 'daily-stretch'],
+    libraryCategories: ['daily-reset'],
     timerSeconds: 120,
     timerType: 'breath',
     execution: [
@@ -157,7 +160,7 @@ export const PLAN_DAYS = [
       {
         id: 'kb-b-stance-rdl',
         name: 'Kettlebell B-Stance RDL',
-        image: './assets/exercises/kb-b-stance-rdl.png',
+        image: './assets/exercises/kb-b-stance-rdl.jpg',
         tags: ['Hamstrings', 'Hüftstrecker'],
         libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '3 × 8 / Seite',
@@ -186,9 +189,9 @@ export const PLAN_DAYS = [
       {
         id: 'prone-snow-angels',
         name: 'Prone Floor Snow Angels (0,5–1 kg)',
-        image: './assets/exercises/prone-snow-angels.png',
+        image: './assets/exercises/prone-snow-angels.jpg',
         tags: ['Außenrotation', 'Schulterblatt'],
-        libraryCategories: ['rotators', 'lat-axilla'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 6–8 Wdh.',
         timerSeconds: 45,
         timerType: 'hold',
@@ -215,9 +218,9 @@ export const PLAN_DAYS = [
       {
         id: 'neutral-pullup-hold',
         name: 'Neutral-Grip Klimmzug-Hold (90°)',
-        image: './assets/exercises/neutral-pullup-hold.png',
+        image: './assets/exercises/neutral-pullup-hold.jpg',
         tags: ['Isometrie', 'Oberkörper'],
-        libraryCategories: ['biceps-elbow', 'lat-axilla'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3–4 × 15–25 Sek.',
         timerSeconds: 20,
         timerType: 'hold',
@@ -228,7 +231,7 @@ export const PLAN_DAYS = [
             dose: '2 × 25 Sek.',
             tempo: 'locker mit tiefer Ausatmung',
             swapName: 'Sanfter Scapula-Hang (Ringe/Stange)',
-            swapImage: './assets/exercises/active-dead-hang.png',
+            swapImage: './assets/exercises/active-dead-hang.jpg',
             swapNote: 'Ersetzt den 90°-Hold heute durch gelenkschonende Dekompression.'
           }
         },
@@ -246,7 +249,7 @@ export const PLAN_DAYS = [
       {
         id: 'long-lever-bridge',
         name: 'Long-Lever Glute Bridge Hold',
-        image: './assets/exercises/long-lever-bridge.png',
+        image: './assets/exercises/long-lever-bridge.jpg',
         tags: ['Durchblutung', 'Gesäß'],
         libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '3 × 30–40 Sek.',
@@ -282,9 +285,9 @@ export const PLAN_DAYS = [
       {
         id: 'sidelying-ext-rot',
         name: 'Side-Lying External Rotation',
-        image: './assets/exercises/sidelying-ext-rot.png',
+        image: './assets/exercises/sidelying-ext-rot.jpg',
         tags: ['Außenrotation', 'Rotatoren'],
-        libraryCategories: ['rotators', 'biceps-elbow'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 12–15 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
@@ -307,9 +310,9 @@ export const PLAN_DAYS = [
       {
         id: 'kb-arm-bar',
         name: 'Kettlebell Arm Bar',
-        image: './assets/exercises/kb-arm-bar.png',
+        image: './assets/exercises/kb-arm-bar.jpg',
         tags: ['Zentrierung', 'BWS'],
-        libraryCategories: ['rotators', 'lat-axilla', 'biceps-elbow'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 30 Sek. / Seite',
         timerSeconds: 30,
         timerType: 'hold',
@@ -336,9 +339,9 @@ export const PLAN_DAYS = [
       {
         id: 'eccentric-hammer-curl',
         name: 'Exzentrischer Hammer-Curl',
-        image: './assets/exercises/eccentric-hammer-curl.png',
+        image: './assets/exercises/eccentric-hammer-curl.jpg',
         tags: ['Bizepssehne', 'Ellbogen'],
-        libraryCategories: ['biceps-elbow'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 10–12 Wdh.',
         timerSeconds: 60,
         timerType: 'rest',
@@ -361,9 +364,9 @@ export const PLAN_DAYS = [
       {
         id: 'ring-support-hold',
         name: 'Barren- / Ring-Support Hold',
-        image: './assets/exercises/ring-support-hold.png',
+        image: './assets/exercises/ring-support-hold.jpg',
         tags: ['Turnen', 'Stütz'],
-        libraryCategories: ['gym-break-budokon', 'biceps-elbow', 'rotators'],
+        libraryCategories: ['animal-gym', 'shoulder-elbow'],
         defaultDose: '3 × 20–30 Sek.',
         timerSeconds: 25,
         timerType: 'hold',
@@ -401,7 +404,7 @@ export const PLAN_DAYS = [
       {
         id: 'soleus-iso-hold',
         name: 'Seated Bent-Knee Calf Raise Hold',
-        image: './assets/exercises/soleus-iso-hold.png',
+        image: './assets/exercises/soleus-iso-hold.jpg',
         tags: ['Soleus', 'Isometrie'],
         libraryCategories: ['shin-splints', 'posterior-hip'],
         defaultDose: '3 × 35–45 Sek.',
@@ -426,7 +429,7 @@ export const PLAN_DAYS = [
       {
         id: 'sl-calf-raise',
         name: 'Single-Leg Calf Raise (Stufe)',
-        image: './assets/exercises/sl-calf-raise.png',
+        image: './assets/exercises/sl-calf-raise.jpg',
         tags: ['Achillessehne', 'Kraft'],
         libraryCategories: ['shin-splints'],
         defaultDose: '3 × 10–12 / Seite',
@@ -451,7 +454,7 @@ export const PLAN_DAYS = [
       {
         id: 'kb-swings',
         name: 'Two-Handed Kettlebell Swing',
-        image: './assets/exercises/kb-swings.png',
+        image: './assets/exercises/kb-swings.jpg',
         tags: ['Elastizität', 'Hüft-Snap'],
         libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '4 × 12 Wdh.',
@@ -464,7 +467,7 @@ export const PLAN_DAYS = [
             dose: '2 × 30 Sek.',
             tempo: 'ruhige Spannung, keine Explosivität',
             swapName: 'Sanfte Glute-Bridge-Holds',
-            swapImage: './assets/exercises/long-lever-bridge.png',
+            swapImage: './assets/exercises/long-lever-bridge.jpg',
             swapNote: 'Ersetzt explosive Swings heute, um das Nervensystem nicht hochzufahren.'
           }
         },
@@ -482,9 +485,9 @@ export const PLAN_DAYS = [
       {
         id: 'tibialis-short-foot',
         name: 'Wall Tibialis Raises & Short-Foot',
-        image: './assets/exercises/tibialis-short-foot.png',
+        image: './assets/exercises/tibialis-short-foot.jpg',
         tags: ['Schienbein', 'Fuß'],
-        libraryCategories: ['shin-splints', 'daily-stretch'],
+        libraryCategories: ['shin-splints', 'daily-reset'],
         defaultDose: '3 × 15–20 Wdh.',
         timerSeconds: 60,
         timerType: 'rest',
@@ -518,9 +521,9 @@ export const PLAN_DAYS = [
       {
         id: 'budokon-bridge-kickthrough',
         name: 'Budokon Bridge Side-Kickthrough',
-        image: './assets/exercises/budokon-bridge-kickthrough.png',
+        image: './assets/exercises/budokon-bridge-kickthrough.jpg',
         tags: ['Seitliche Kette', 'Brücke'],
-        libraryCategories: ['gym-break-budokon', 'posterior-hip'],
+        libraryCategories: ['animal-gym', 'posterior-hip'],
         defaultDose: '3 × 15–20 Sek. / Seite',
         timerSeconds: 20,
         timerType: 'hold',
@@ -543,9 +546,9 @@ export const PLAN_DAYS = [
       {
         id: 'kb-hip-flexor-march',
         name: 'Kettlebell Hip Flexor Lift (Psoas)',
-        image: './assets/exercises/kb-hip-flexor-march.png',
+        image: './assets/exercises/kb-hip-flexor-march.jpg',
         tags: ['Hüftbeuger', 'Aktivierung'],
-        libraryCategories: ['posterior-hip', 'shin-splints', 'gym-break-budokon'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '3 × 8 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
@@ -568,9 +571,9 @@ export const PLAN_DAYS = [
       {
         id: 'half-kneeling-hip-stretch',
         name: 'Aktiver Halbkniender Hüftbeuger-Stretch',
-        image: './assets/exercises/half-kneeling-hip-stretch.png',
+        image: './assets/exercises/half-kneeling-hip-stretch.jpg',
         tags: ['Hüftöffnung', 'Büro-Ausgleich'],
-        libraryCategories: ['posterior-hip', 'daily-stretch'],
+        libraryCategories: ['posterior-hip', 'daily-reset'],
         defaultDose: '3 × 30–40 Sek. / Seite',
         timerSeconds: 35,
         timerType: 'hold',
@@ -593,7 +596,7 @@ export const PLAN_DAYS = [
       {
         id: 'copenhagen-plank',
         name: 'Copenhagen Side Plank (kurzer Hebel)',
-        image: './assets/exercises/copenhagen-plank.png',
+        image: './assets/exercises/copenhagen-plank.jpg',
         tags: ['Adduktoren', 'Becken'],
         libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '3 × 20–30 Sek. / Seite',
@@ -622,9 +625,9 @@ export const PLAN_DAYS = [
       {
         id: 'budokon-side-kickthrough',
         name: 'Loaded Beast → Side Kickthrough',
-        image: './assets/exercises/budokon-side-kickthrough.png',
+        image: './assets/exercises/budokon-side-kickthrough.jpg',
         tags: ['Seitliche Kette', 'Flow'],
-        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators'],
+        libraryCategories: ['animal-gym', 'posterior-hip'],
         defaultDose: '3 × 6 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
@@ -658,9 +661,9 @@ export const PLAN_DAYS = [
       {
         id: 'hollow-body-hold',
         name: 'Turnen Hollow Body Hold',
-        image: './assets/exercises/hollow-body-hold.png',
+        image: './assets/exercises/hollow-body-hold.jpg',
         tags: ['Core', 'Turnen'],
-        libraryCategories: ['gym-break-budokon'],
+        libraryCategories: ['animal-gym'],
         defaultDose: '3 × 20–30 Sek.',
         timerSeconds: 25,
         timerType: 'hold',
@@ -683,9 +686,9 @@ export const PLAN_DAYS = [
       {
         id: 'tuck-lsit-prep',
         name: 'Barren / Boden Tuck-L-Sit Prep',
-        image: './assets/exercises/tuck-lsit-prep.png',
+        image: './assets/exercises/tuck-lsit-prep.jpg',
         tags: ['Parallettes', 'Kompression'],
-        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        libraryCategories: ['animal-gym', 'posterior-hip'],
         defaultDose: '4 × 10–15 Sek.',
         timerSeconds: 15,
         timerType: 'hold',
@@ -712,9 +715,9 @@ export const PLAN_DAYS = [
       {
         id: 'frog-stand-wrist-prep',
         name: 'Frog Stand (Baby-Freeze Prep)',
-        image: './assets/exercises/frog-stand-wrist-prep.png',
+        image: './assets/exercises/frog-stand-wrist-prep.jpg',
         tags: ['Breaking', 'Balance'],
-        libraryCategories: ['gym-break-budokon', 'biceps-elbow'],
+        libraryCategories: ['animal-gym', 'shoulder-elbow'],
         defaultDose: '4 × 10–20 Sek.',
         timerSeconds: 20,
         timerType: 'hold',
@@ -741,9 +744,9 @@ export const PLAN_DAYS = [
       {
         id: 'active-dead-hang',
         name: 'Aktiver Dead Hang (Scapula Pull)',
-        image: './assets/exercises/active-dead-hang.png',
+        image: './assets/exercises/active-dead-hang.jpg',
         tags: ['Dekompression', 'Griffkraft'],
-        libraryCategories: ['lat-axilla', 'biceps-elbow', 'rotators'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 30–45 Sek.',
         timerSeconds: 35,
         timerType: 'hold',
@@ -766,9 +769,9 @@ export const PLAN_DAYS = [
       {
         id: 'crab-reach-bridge',
         name: 'Crab Reach (Einarmige Brücke)',
-        image: './assets/exercises/crab-reach-bridge.png',
+        image: './assets/exercises/crab-reach-bridge.jpg',
         tags: ['Hüftstrecker', 'Seitliche Kette'],
-        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        libraryCategories: ['animal-gym', 'posterior-hip'],
         defaultDose: '3 × 5 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
@@ -802,7 +805,7 @@ export const PLAN_DAYS = [
       {
         id: 'bulgarian-split-squat',
         name: 'Bulgarian Split Squat (mit Iso-Hold)',
-        image: './assets/exercises/bulgarian-split-squat.png',
+        image: './assets/exercises/bulgarian-split-squat.jpg',
         tags: ['Einbeinig', 'Hüftbeuger'],
         libraryCategories: ['posterior-hip', 'shin-splints'],
         defaultDose: '3 × 6 Wdh. / Seite',
@@ -832,9 +835,9 @@ export const PLAN_DAYS = [
       {
         id: 'cossack-squat',
         name: 'Kettlebell Cossack Squat',
-        image: './assets/exercises/cossack-squat.png',
+        image: './assets/exercises/cossack-squat.jpg',
         tags: ['Hüftöffnung', 'Kicks'],
-        libraryCategories: ['posterior-hip', 'gym-break-budokon'],
+        libraryCategories: ['posterior-hip', 'animal-gym'],
         defaultDose: '3 × 6–8 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
@@ -857,9 +860,9 @@ export const PLAN_DAYS = [
       {
         id: 'kb-halo-kneeling',
         name: 'Half-Kneeling Kettlebell Halo',
-        image: './assets/exercises/kb-halo-kneeling.png',
+        image: './assets/exercises/kb-halo-kneeling.jpg',
         tags: ['BWS', 'Schulter'],
-        libraryCategories: ['rotators', 'lat-axilla'],
+        libraryCategories: ['shoulder-elbow'],
         defaultDose: '3 × 6 / Richtung',
         timerSeconds: 45,
         timerType: 'hold',
@@ -882,9 +885,9 @@ export const PLAN_DAYS = [
       {
         id: 'suitcase-carry',
         name: 'Heavy Single-Arm Suitcase Carry',
-        image: './assets/exercises/suitcase-carry.png',
+        image: './assets/exercises/suitcase-carry.jpg',
         tags: ['Anti-Rotation', 'Griffkraft'],
-        libraryCategories: ['biceps-elbow', 'rotators', 'posterior-hip'],
+        libraryCategories: ['shoulder-elbow', 'posterior-hip'],
         defaultDose: '3 × 30–40 m / Seite',
         timerSeconds: 35,
         timerType: 'hold',
@@ -918,9 +921,9 @@ export const PLAN_DAYS = [
       {
         id: 'thoracic-open-books',
         name: 'Thoracic Open Books (Seitenlage)',
-        image: './assets/exercises/thoracic-open-books.png',
+        image: './assets/exercises/thoracic-open-books.jpg',
         tags: ['BWS', 'Außenrotation'],
-        libraryCategories: ['rotators', 'lat-axilla', 'daily-stretch'],
+        libraryCategories: ['shoulder-elbow', 'daily-reset'],
         defaultDose: '2 × 8 / Seite',
         timerSeconds: 45,
         timerType: 'hold',
@@ -943,9 +946,9 @@ export const PLAN_DAYS = [
       {
         id: 'hip-90-90-flow',
         name: '90/90 Hip Switches (Boden-Flow)',
-        image: './assets/exercises/hip-90-90-flow.png',
+        image: './assets/exercises/hip-90-90-flow.jpg',
         tags: ['Hüft-Flow', 'Rotation'],
-        libraryCategories: ['posterior-hip', 'gym-break-budokon'],
+        libraryCategories: ['posterior-hip', 'animal-gym'],
         defaultDose: '2 × 8 / Seite',
         timerSeconds: 45,
         timerType: 'hold',
@@ -968,9 +971,9 @@ export const PLAN_DAYS = [
       {
         id: 'budokon-rolling-wave',
         name: 'Budokon Rolling Wave → Cobra',
-        image: './assets/exercises/budokon-rolling-wave.png',
+        image: './assets/exercises/budokon-rolling-wave.jpg',
         tags: ['Wirbelsäule', 'Budokon'],
-        libraryCategories: ['gym-break-budokon', 'lat-axilla'],
+        libraryCategories: ['animal-gym', 'shoulder-elbow'],
         defaultDose: '3 × 5 Zyklen',
         timerSeconds: 45,
         timerType: 'hold',
@@ -993,9 +996,9 @@ export const PLAN_DAYS = [
       {
         id: 'neuro-vagus-salamander',
         name: 'Vagus-Reset: Salamander & 4-8 Atmung',
-        image: './assets/exercises/neuro-vagus-salamander.png',
+        image: './assets/exercises/neuro-vagus-salamander.jpg',
         tags: ['Vagus', 'Nervensystem'],
-        libraryCategories: ['neuro-reset', 'daily-stretch'],
+        libraryCategories: ['daily-reset'],
         defaultDose: '30–60 Sek. / Seite + 2 Min. Atmung',
         timerSeconds: 120,
         timerType: 'breath',
@@ -1018,9 +1021,9 @@ export const PLAN_DAYS = [
       {
         id: 'scorpion-reach-flow',
         name: 'Scorpion Reach (Hüftstrecker-Flow)',
-        image: './assets/exercises/scorpion-reach-flow.png',
+        image: './assets/exercises/scorpion-reach-flow.jpg',
         tags: ['Hüftstrecker', 'Rotation'],
-        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        libraryCategories: ['animal-gym', 'posterior-hip'],
         defaultDose: '3 × 5 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
@@ -1052,7 +1055,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Rotatoren-Alternative',
     image: './assets/exercises/club-kb-shield-cast.svg',
     tags: ['Außenrotation', 'Griffkraft'],
-    libraryCategories: ['rotators', 'biceps-elbow'],
+    libraryCategories: ['shoulder-elbow'],
     defaultDose: '3 × 5–6 / Seite (leicht)',
     timerSeconds: 45,
     timerType: 'rest',
@@ -1073,7 +1076,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Rotatoren-Alternative',
     image: './assets/exercises/band-pull-apart-er.svg',
     tags: ['Außenrotation', 'Band'],
-    libraryCategories: ['rotators', 'daily-stretch'],
+    libraryCategories: ['shoulder-elbow', 'daily-reset'],
     defaultDose: '3 × 12–15 Wdh.',
     timerSeconds: 45,
     timerType: 'rest',
@@ -1094,7 +1097,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Rotatoren-Alternative',
     image: './assets/exercises/wall-slide-foam-roller.svg',
     tags: ['Serratus', 'Außenrotation'],
-    libraryCategories: ['rotators', 'lat-axilla', 'daily-stretch'],
+    libraryCategories: ['shoulder-elbow', 'daily-reset'],
     defaultDose: '3 × 8–10 Wdh.',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1115,7 +1118,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Rotatoren-Alternative',
     image: './assets/exercises/sleeper-stretch-pails.svg',
     tags: ['Innenrotation', 'Schulterkapsel'],
-    libraryCategories: ['rotators'],
+    libraryCategories: ['shoulder-elbow'],
     defaultDose: '2 × 45 Sek. / Seite',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1136,7 +1139,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Rotatoren-Alternative',
     image: './assets/exercises/seated-kb-ext-rot.svg',
     tags: ['Außenrotation', 'Präzision'],
-    libraryCategories: ['rotators', 'biceps-elbow'],
+    libraryCategories: ['shoulder-elbow'],
     defaultDose: '3 × 10–12 / Seite',
     timerSeconds: 60,
     timerType: 'rest',
@@ -1159,7 +1162,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Lat & Achsel',
     image: './assets/exercises/lat-prayer-stretch.svg',
     tags: ['Latissimus', 'Achsel'],
-    libraryCategories: ['lat-axilla', 'rotators'],
+    libraryCategories: ['shoulder-elbow'],
     defaultDose: '2–3 × 45 Sek.',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1180,7 +1183,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Lat & Achsel',
     image: './assets/exercises/lat-ball-release-sweep.svg',
     tags: ['Durchblutung', 'Achsel'],
-    libraryCategories: ['lat-axilla', 'biceps-elbow'],
+    libraryCategories: ['shoulder-elbow'],
     defaultDose: '60–90 Sek. / Seite',
     timerSeconds: 60,
     timerType: 'hold',
@@ -1201,7 +1204,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Lat & Achsel',
     image: './assets/exercises/scapula-pushup-serratus.svg',
     tags: ['Serratus', 'Schulterblatt'],
-    libraryCategories: ['lat-axilla', 'gym-break-budokon', 'rotators'],
+    libraryCategories: ['shoulder-elbow', 'animal-gym'],
     defaultDose: '3 × 10–12 Wdh.',
     timerSeconds: 45,
     timerType: 'rest',
@@ -1224,7 +1227,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Alltag / Büro',
     image: './assets/exercises/doorway-pec-lat-stretch.svg',
     tags: ['Alltag', 'Bizepssehne'],
-    libraryCategories: ['daily-stretch', 'biceps-elbow', 'lat-axilla', 'rotators'],
+    libraryCategories: ['daily-reset', 'shoulder-elbow'],
     defaultDose: '45 Sek. / Seite (2× täglich)',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1245,7 +1248,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Alltag / Büro',
     image: './assets/exercises/standing-couch-hip-opener.svg',
     tags: ['Alltag', 'Hüftbeuger'],
-    libraryCategories: ['daily-stretch', 'posterior-hip', 'lat-axilla'],
+    libraryCategories: ['daily-reset', 'posterior-hip'],
     defaultDose: '30–45 Sek. / Seite',
     timerSeconds: 40,
     timerType: 'hold',
@@ -1266,7 +1269,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Alltag / Büro',
     image: './assets/exercises/desk-hamstring-nerve-glide.svg',
     tags: ['Alltag', 'Hamstrings'],
-    libraryCategories: ['daily-stretch', 'posterior-hip', 'shin-splints', 'neuro-reset'],
+    libraryCategories: ['daily-reset', 'posterior-hip'],
     defaultDose: '10× Wippen / Seite',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1289,7 +1292,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Shin Splints',
     image: './assets/exercises/bent-knee-wall-calf-stretch.svg',
     tags: ['Sprunggelenk', 'Soleus'],
-    libraryCategories: ['shin-splints', 'daily-stretch'],
+    libraryCategories: ['shin-splints', 'daily-reset'],
     defaultDose: '10× sanft / Seite',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1312,7 +1315,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Animal Flow',
     image: './assets/exercises/af-beast-crab-switch.svg',
     tags: ['Animal Flow', 'Ganzkörper'],
-    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators'],
+    libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '60–90 Sek. ruhige Wechsel',
     timerSeconds: 60,
     timerType: 'hold',
@@ -1333,7 +1336,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Animal Flow',
     image: './assets/exercises/af-wrist-mobilization.svg',
     tags: ['Handgelenke', 'Animal Flow'],
-    libraryCategories: ['gym-break-budokon', 'biceps-elbow', 'daily-stretch'],
+    libraryCategories: ['animal-gym', 'shoulder-elbow'],
     defaultDose: '10× Palm Pulses + 30s Belastung',
     timerSeconds: 40,
     timerType: 'hold',
@@ -1354,7 +1357,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Animal Flow',
     image: './assets/exercises/af-ape-reach.svg',
     tags: ['Animal Flow', 'Hüftöffnung'],
-    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators', 'lat-axilla'],
+    libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '6–8× langsam mit Atmung',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1375,7 +1378,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Animal Flow',
     image: './assets/exercises/af-underswitch.svg',
     tags: ['Animal Flow', 'Rotation'],
-    libraryCategories: ['gym-break-budokon', 'posterior-hip'],
+    libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '2 × 4–6 / Seite',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1396,7 +1399,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     sourceLabel: 'Animal Flow',
     image: './assets/exercises/af-front-step.svg',
     tags: ['Animal Flow', 'Hüftbeuger'],
-    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'shin-splints'],
+    libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '2 × 5 / Seite',
     timerSeconds: 45,
     timerType: 'hold',
@@ -1503,9 +1506,19 @@ function buildFallbackModes(ex) {
 /**
  * Liefert alle Übungen eines Tages inkl. benutzerdefiniert hinzugefügter Zusatzübungen.
  */
-export function getDayExercises(day, dayExtras = {}) {
+export function getHiddenBaseCount(day, dayHidden = {}) {
+  if (!day) return 0;
+  const hidden = Array.isArray(dayHidden?.[day.id]) ? new Set(dayHidden[day.id]) : null;
+  if (!hidden || hidden.size === 0) return 0;
+  return day.exercises.reduce((sum, ex) => sum + (hidden.has(ex.id) ? 1 : 0), 0);
+}
+
+export function getDayExercises(day, dayExtras = {}, dayHidden = {}) {
   if (!day) return [];
-  const base = day.exercises.map((ex) => ({ ...ex, isCustomAdded: false }));
+  const hidden = Array.isArray(dayHidden?.[day.id]) ? new Set(dayHidden[day.id]) : new Set();
+  const base = day.exercises
+    .filter((ex) => !hidden.has(ex.id))
+    .map((ex) => ({ ...ex, isCustomAdded: false }));
   const seen = new Set(base.map((ex) => ex.id));
   const extraIds = Array.isArray(dayExtras?.[day.id]) ? dayExtras[day.id] : [];
 

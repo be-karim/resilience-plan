@@ -1,4 +1,4 @@
-import { ALL_EXERCISES_MAP, READINESS_LEVELS } from '../data/plan.js';
+import { ALL_EXERCISES_MAP, READINESS_LEVELS, TENDON_STATUS_LEVELS } from '../data/plan.js';
 import { getLocalDateKey } from '../storage/adapter.js';
 
 export function formatDateTimeDE(isoString) {
@@ -65,7 +65,13 @@ export function renderProgressPanel({
     const checkIn = state.checkIns?.[dateKey];
     const dayLog = state.logs?.[dateKey] || {};
     const doneEntries = Object.entries(dayLog).filter(([, rec]) => rec && rec.done);
-    const hasActivity = doneEntries.length > 0 || (checkIn && (checkIn.tags?.length > 0 || checkIn.warmupDone?.length > 0 || checkIn.neuroDone?.length > 0));
+    const hasActivity =
+      doneEntries.length > 0 ||
+      (checkIn &&
+        (checkIn.tendonStatus ||
+          checkIn.tags?.length > 0 ||
+          checkIn.warmupDone?.length > 0 ||
+          checkIn.neuroDone?.length > 0));
 
     if (!hasActivity) continue;
     activeDays += 1;
@@ -87,6 +93,7 @@ export function renderProgressPanel({
       dateKey,
       latestIso,
       readiness: checkIn?.readiness || 'fresh',
+      tendonStatus: checkIn?.tendonStatus || '',
       tags: checkIn?.tags || [],
       warmupCount: checkIn?.warmupDone?.length || 0,
       neuroCount: checkIn?.neuroDone?.length || 0,
@@ -180,8 +187,14 @@ export function renderProgressPanel({
       head.appendChild(pill);
       item.appendChild(head);
 
-      if (day.tags.length > 0 || day.warmupCount > 0 || day.neuroCount > 0) {
+      if (day.tendonStatus || day.tags.length > 0 || day.warmupCount > 0 || day.neuroCount > 0) {
         const subRow = el('div', 'tag-row');
+        if (day.tendonStatus) {
+          const tMeta = TENDON_STATUS_LEVELS.find((t) => t.key === day.tendonStatus);
+          if (tMeta) {
+            subRow.appendChild(el('span', `ampel-pill ampel-${tMeta.color}`, `Sehnen: ${tMeta.label}`));
+          }
+        }
         for (const tag of day.tags) {
           subRow.appendChild(el('span', 'mini-tag', tag));
         }

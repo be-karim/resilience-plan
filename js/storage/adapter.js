@@ -1,5 +1,6 @@
 export const STORAGE_SCHEMA_VERSION = 1;
 export const VALID_READINESS = ['fresh', 'medium', 'full'];
+export const VALID_TENDON_STATUS = ['', 'free', 'stiff', 'irritated'];
 export const VALID_THEMES = ['auto', 'light', 'dark'];
 export const VALID_DAY_IDS = ['day-1', 'day-2', 'day-3', 'day-4', 'day-5', 'day-6', 'day-7'];
 
@@ -16,6 +17,7 @@ export function createEmptyState(selectedDayId = 'day-1') {
     theme: 'auto',
     selectedDayId: VALID_DAY_IDS.includes(selectedDayId) ? selectedDayId : 'day-1',
     dayExtras: {},
+    dayHidden: {},
     checkIns: {},
     logs: {},
     exerciseHistory: {}
@@ -77,6 +79,20 @@ export function validateImportedState(raw) {
     }
   }
 
+  if (raw.dayHidden !== undefined && !isPlainObject(raw.dayHidden)) {
+    throw new Error('Ausgeblendete Tagesübungen im Backup sind beschädigt. Bitte wähle eine gültige JSON-Datei.');
+  }
+  if (isPlainObject(raw.dayHidden)) {
+    for (const [dayId, ids] of Object.entries(raw.dayHidden)) {
+      if (!VALID_DAY_IDS.includes(dayId) || !Array.isArray(ids)) continue;
+      const clean = [];
+      for (const id of sanitizeStringArray(ids, 10, 60)) {
+        if (!clean.includes(id)) clean.push(id);
+      }
+      if (clean.length > 0) next.dayHidden[dayId] = clean;
+    }
+  }
+
   if (raw.checkIns !== undefined && !isPlainObject(raw.checkIns)) {
     throw new Error('Check-in-Daten im Backup sind beschädigt. Bitte wähle eine gültige JSON-Datei.');
   }
@@ -85,6 +101,7 @@ export function validateImportedState(raw) {
       if (!isValidDateKey(dateKey) || !isPlainObject(entry)) continue;
       next.checkIns[dateKey] = {
         readiness: VALID_READINESS.includes(entry.readiness) ? entry.readiness : 'fresh',
+        tendonStatus: VALID_TENDON_STATUS.includes(entry.tendonStatus) ? entry.tendonStatus : '',
         tags: sanitizeStringArray(entry.tags, 10, 40),
         warmupDone: sanitizeStringArray(entry.warmupDone, 10, 40),
         neuroDone: sanitizeStringArray(entry.neuroDone, 10, 40),

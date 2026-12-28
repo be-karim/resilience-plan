@@ -3,6 +3,7 @@ import {
   READINESS_LEVELS,
   WARMUP_BLOCK,
   getDayExercises,
+  getHiddenBaseCount,
   resolveExerciseForReadiness
 } from './data/plan.js';
 import { getLocalDateKey } from './storage/adapter.js';
@@ -51,6 +52,7 @@ const libraryState = {
   query: '',
   hideInDay: true,
   targetDayId: '',
+  swapTarget: null,
   openIds: new Set()
 };
 
@@ -70,6 +72,7 @@ function ensureTodayCheckIn() {
   if (!state.checkIns[key]) {
     state.checkIns[key] = {
       readiness: 'fresh',
+      tendonStatus: '',
       tags: [],
       warmupDone: [],
       neuroDone: [],
@@ -247,17 +250,24 @@ function formatTodayHeader() {
 
 function countDoneForDay(day, dateKey = todayKey()) {
   const dayLog = state.logs[dateKey] || {};
-  const list = getDayExercises(day, state.dayExtras);
+  const list = getDayExercises(day, state.dayExtras, state.dayHidden);
   return list.reduce((sum, ex) => sum + (dayLog[ex.id]?.done ? 1 : 0), 0);
 }
 
 function addExerciseToDay(dayId, ex) {
   if (!state.dayExtras) state.dayExtras = {};
-  if (!Array.isArray(state.dayExtras[dayId])) state.dayExtras[dayId] = [];
-  if (!state.dayExtras[dayId].includes(ex.id)) {
-    state.dayExtras[dayId].push(ex.id);
-    persistState();
+  if (!state.dayHidden) state.dayHidden = {};
+  // Falls die Übung ausgeblendet war, wieder sichtbar machen statt doppelt zu legen
+  if (Array.isArray(state.dayHidden[dayId]) && state.dayHidden[dayId].includes(ex.id)) {
+    state.dayHidden[dayId] = state.dayHidden[dayId].filter((id) => id !== ex.id);
+    if (state.dayHidden[dayId].length === 0) delete state.dayHidden[dayId];
+  } else {
+    if (!Array.isArray(state.dayExtras[dayId])) state.dayExtras[dayId] = [];
+    if (!state.dayExtras[dayId].includes(ex.id)) {
+      state.dayExtras[dayId].push(ex.id);
+    }
   }
+  persistState();
   const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
   showToast(`„${ex.name}“ zu Tag ${dayObj ? dayObj.dayNumber : ''} hinzugefügt`);
 }
@@ -269,6 +279,65 @@ function removeExerciseFromDay(dayId, ex) {
   persistState();
   const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
   showToast(`„${ex.name}“ aus Tag ${dayObj ? dayObj.dayNumber : ''} entfernt`);
+}
+
+function hideBaseExerciseInDay(dayId, oldId, oldName) {
+  if (!state.dayHidden) state.dayHidden = {};
+  if (!Array.isArray(state.dayHidden[dayId])) state.dayHidden[dayId] = [];
+  if (!state.dayHidden[dayId].includes(oldId)) {
+    state.dayHidden[dayId].push(oldId);
+  }
+  persistState();
+  libraryState.swapTarget = null;
+  const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  showToast(`„${oldName}“ in Tag ${dayObj ? dayObj.dayNumber : ''} ausgeblendet`);
+  switchTab('today');
+}
+
+function replaceExerciseInDay(dayId, oldId, oldName, newEx) {
+  if (!state.dayHidden) state.dayHidden = {};
+  if (!state.dayExtras) state.dayExtras = {};
+  const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  const isBase = dayObj ? dayObj.exercises.some((e) => e.id === oldId) : false;
+
+  if (isBase) {
+    if (!Array.isArray(state.dayHidden[dayId])) state.dayHidden[dayId] = [];
+    if (!state.dayHidden[dayId].includes(oldId)) state.dayHidden[dayId].push(oldId);
+  } else if (Array.isArray(state.dayExtras[dayId])) {
+    state.dayExtras[dayId] = state.dayExtras[dayId].filter((id) => id !== oldId);
+  }
+
+  if (Array.isArray(state.dayHidden[dayId]) && state.dayHidden[dayId].includes(newEx.id)) {
+    state.dayHidden[dayId] = state.dayHidden[dayId].filter((id) => id !== newEx.id);
+    if (state.dayHidden[dayId].length === 0) delete state.dayHidden[dayId];
+  } else {
+    if (!Array.isArray(state.dayExtras[dayId])) state.dayExtras[dayId] = [];
+    if (!state.dayExtras[dayId].includes(newEx.id)) state.dayExtras[dayId].push(newEx.id);
+  }
+
+  persistState();
+  libraryState.swapTarget = null;
+  libraryState.category = 'all';
+  libraryState.query = '';
+  showToast(`Getauscht: „${newEx.name}“ statt „${oldName}“`);
+  switchTab('today');
+}
+
+function restoreDayDefaults(dayId) {
+  let changed = false;
+  if (state.dayHidden && state.dayHidden[dayId]) {
+    delete state.dayHidden[dayId];
+    changed = true;
+  }
+  if (state.dayExtras && state.dayExtras[dayId]) {
+    delete state.dayExtras[dayId];
+    changed = true;
+  }
+  if (changed) {
+    persistState();
+    render();
+    showToast('Tag auf Standard zurückgesetzt');
+  }
 }
 
 function pushExerciseHistory(exId, { load, note, completedAt, readiness }) {
@@ -423,7 +492,7 @@ function renderTodayView(container) {
   let activePillEl = null;
 
   for (const day of PLAN_DAYS) {
-    const dayExList = getDayExercises(day, state.dayExtras);
+    const dayExList = getDayExercises(day, state.dayExtras, state.dayHidden);
     const doneCount = countDoneForDay(day);
     const isCurrent = day.id === currentDay.id;
     const pill = el('button', `day-pill${isCurrent ? ' is-active' : ''}${doneCount === dayExList.length ? ' is-complete' : ''}`);
@@ -450,7 +519,7 @@ function renderTodayView(container) {
   }
 
   // 3. Kompakter Tages-Kopf
-  const currentExercises = getDayExercises(currentDay, state.dayExtras);
+  const currentExercises = getDayExercises(currentDay, state.dayExtras, state.dayHidden);
   const dayHero = el('section', 'day-hero');
   const heroTop = el('div', 'day-hero-top');
   heroTop.appendChild(el('span', 'section-eyebrow', `Tag ${currentDay.dayNumber} · ca. ${currentDay.estimatedMinutes} Min.`));
@@ -545,6 +614,7 @@ function renderTodayView(container) {
       titleWrap.appendChild(el('span', 'swap-badge', `Reset-Tausch statt ${resolved.originalName}`));
     }
     cardHead.appendChild(titleWrap);
+    const headActions = el('div', 'ex-head-actions');
     if (rawEx.isCustomAdded) {
       const remBtn = el('button', 'remove-custom-btn', 'Entfernen');
       remBtn.type = 'button';
@@ -553,8 +623,27 @@ function renderTodayView(container) {
         removeExerciseFromDay(currentDay.id, rawEx);
         render();
       });
-      cardHead.appendChild(remBtn);
+      headActions.appendChild(remBtn);
+    } else {
+      const swapBtn = el('button', 'swap-action-btn', 'Tauschen');
+      swapBtn.type = 'button';
+      swapBtn.setAttribute('aria-label', `${rawEx.name} an Tag ${currentDay.dayNumber} tauschen oder ausblenden`);
+      swapBtn.addEventListener('click', () => {
+        libraryState.swapTarget = {
+          dayId: currentDay.id,
+          dayNumber: currentDay.dayNumber,
+          replaceId: rawEx.id,
+          replaceName: rawEx.name
+        };
+        libraryState.targetDayId = currentDay.id;
+        libraryState.hideInDay = true;
+        libraryState.query = '';
+        libraryState.category = (rawEx.libraryCategories && rawEx.libraryCategories[0]) || 'all';
+        switchTab('library');
+      });
+      headActions.appendChild(swapBtn);
     }
+    cardHead.appendChild(headActions);
     card.appendChild(cardHead);
 
     // Bild (kompakt auf Mobile, tippbar für Lightbox)
@@ -564,7 +653,7 @@ function renderTodayView(container) {
     const img = document.createElement('img');
     img.src = resolved.image;
     img.alt = `${resolved.displayName} Start- und Endposition`;
-    img.loading = idx < 2 ? 'eager' : 'lazy';
+    img.loading = 'eager';
     imgBtn.appendChild(img);
     imgBtn.appendChild(el('span', 'zoom-hint', 'Großansicht'));
     imgBtn.addEventListener('click', () => openLightbox(resolved.image, `${resolved.displayName} · ${resolved.dose}`));
@@ -715,6 +804,7 @@ function renderTodayView(container) {
   );
   addMoreBtn.type = 'button';
   addMoreBtn.addEventListener('click', () => {
+    libraryState.swapTarget = null;
     libraryState.hideInDay = true;
     libraryState.targetDayId = currentDay.id;
     libraryState.category = 'all';
@@ -722,6 +812,21 @@ function renderTodayView(container) {
     switchTab('library');
   });
   container.appendChild(addMoreBtn);
+
+  const hiddenCount = getHiddenBaseCount(currentDay, state.dayHidden);
+  const extraCount = Array.isArray(state.dayExtras?.[currentDay.id]) ? state.dayExtras[currentDay.id].length : 0;
+  if (hiddenCount > 0 || extraCount > 0) {
+    const restoreBtn = el(
+      'button',
+      'restore-defaults-btn',
+      hiddenCount > 0
+        ? `Tag ${currentDay.dayNumber} auf Standard zurücksetzen`
+        : `Zusatzübungen in Tag ${currentDay.dayNumber} zurücksetzen (${extraCount})`
+    );
+    restoreBtn.type = 'button';
+    restoreBtn.addEventListener('click', () => restoreDayDefaults(currentDay.id));
+    container.appendChild(restoreBtn);
+  }
 }
 
 function handleExport() {
@@ -830,20 +935,24 @@ function mountLibrary() {
       removeExerciseFromDay(dayId, ex);
       mountLibrary();
     },
+    onReplaceInDay: (dayId, oldId, oldName, newEx) => {
+      replaceExerciseInDay(dayId, oldId, oldName, newEx);
+    },
+    onHideBaseOnly: (dayId, oldId, oldName) => {
+      hideBaseExerciseInDay(dayId, oldId, oldName);
+    },
+    onCancelSwap: () => {
+      libraryState.swapTarget = null;
+      libraryState.category = 'all';
+      mountLibrary();
+    },
     onToggleOpen: (id) => {
       if (libraryState.openIds.has(id)) libraryState.openIds.delete(id);
       else libraryState.openIds.add(id);
       mountLibrary();
     },
     onOpenLightbox: openLightbox,
-    onOpenTimer: openTimer,
-    onSaveLog: (exId, patch) => {
-      saveExerciseLog(exId, patch);
-      mountLibrary();
-    },
-    getExerciseLog,
-    getLatestEntry: getLatestEntryDisplay,
-    onShowToast: showToast
+    onOpenTimer: openTimer
   });
 }
 
@@ -861,6 +970,14 @@ function mountReset() {
       updateNavUI();
       mountReset();
       showToast(key === 'full' ? 'Reset-Modus aktiv — „Heute“ ist angepasst.' : `Modus gesetzt: ${label}`);
+    },
+    onSetTendonStatus: (key, label) => {
+      const ci = ensureTodayCheckIn();
+      ci.tendonStatus = key;
+      ci.updatedAt = new Date().toISOString();
+      persistState();
+      mountReset();
+      showToast(key ? `Sehnen-Check: ${label}` : 'Sehnen-Check gelöscht');
     },
     onToggleTag: (tag) => {
       const ci = ensureTodayCheckIn();
