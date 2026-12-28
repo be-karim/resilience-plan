@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1F6E62" />
-  <meta name="description" content="Mobile-First Wochenplan für Kraft, Sehnen, 50-km-Lauf, Kampfsport, Turnen, Breaking und Nervensystem-Reset." />
-  <title>Resilience Plan — Training &amp; Neuro-Reset</title>
+  <meta name="description" content="Mobile-First Wochenplan & Übungs-Bibliothek für Kraft, Sehnen, 50-km-Lauf, Kampfsport, Turnen, Breaking und Nervensystem-Reset." />
+  <title>Resilience Plan — Training &amp; Bibliothek</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -22,21 +22,24 @@
     </header>
 
     <div class="desktop-tabs" role="tablist" aria-label="Hauptansicht">
-      <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute &amp; Plan</button>
-      <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf &amp; Backup</button>
+      <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute</button>
+      <button type="button" class="nav-btn" role="tab" data-nav-tab="library" aria-selected="false">Bibliothek</button>
+      <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf</button>
     </div>
 
     <div class="storage-banner" id="storage-banner" role="alert" hidden></div>
 
     <main>
       <div id="view-today" role="tabpanel" aria-label="Heute und Wochenplan"></div>
+      <div id="view-library" role="tabpanel" aria-label="Übungsbibliothek" hidden></div>
       <div id="view-progress" role="tabpanel" aria-label="Verlauf und Backup" hidden></div>
     </main>
   </div>
 
   <nav class="bottom-nav" role="tablist" aria-label="Mobile Navigation">
-    <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute &amp; Plan</button>
-    <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf &amp; Backup</button>
+    <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute</button>
+    <button type="button" class="nav-btn" role="tab" data-nav-tab="library" aria-selected="false">Bibliothek</button>
+    <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf</button>
   </nav>
 
   <!-- Hold- & Atem-Timer Modal -->

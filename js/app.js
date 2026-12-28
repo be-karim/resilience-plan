@@ -10,15 +10,22 @@ import { getLocalDateKey } from './storage/adapter.js';
 import { createLocalAdapter } from './storage/localAdapter.js';
 import { createTimerController } from './components/timer.js';
 import { formatDateTimeDE, renderProgressPanel } from './components/progress.js';
+import { buildThreePartDetail, renderLibraryView } from './components/library.js';
 
 const adapter = createLocalAdapter();
 const loadResult = adapter.loadState();
 let state = loadResult.state;
-let activeTab = 'today'; // 'today' | 'progress'
+let activeTab = 'today'; // 'today' | 'library' | 'progress'
 let warmupOpen = false;
 let neuroOpen = false;
 let storageNotice = loadResult.warning || '';
 let toastTimer = null;
+
+const libraryState = {
+  category: 'all',
+  query: '',
+  openIds: new Set()
+};
 
 function todayKey() {
   return getLocalDateKey();
@@ -204,6 +211,12 @@ function getLatestEntryDisplay(exId) {
   return list[0];
 }
 
+function switchTab(nextTab) {
+  activeTab = nextTab;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderTodayView(container) {
   container.textContent = '';
   const checkIn = ensureTodayCheckIn();
@@ -235,7 +248,11 @@ function renderTodayView(container) {
       }
       persistState();
       render();
-      showToast(lvl.key === 'full' ? 'Reset-Modus aktiv — Übungen angepasst & Neuro-Reset geöffnet.' : `Modus gesetzt: ${lvl.label}`);
+      showToast(
+        lvl.key === 'full'
+          ? 'Reset-Modus aktiv — Übungen angepasst & Neuro-Reset geöffnet.'
+          : `Modus gesetzt: ${lvl.label}`
+      );
     });
     ampelGrid.appendChild(btn);
   }
@@ -318,6 +335,47 @@ function renderTodayView(container) {
   dayNavWrap.appendChild(dayStrip);
   container.appendChild(dayNavWrap);
 
+  // 2b. Schnell-Sprung-Leiste
+  const quickBar = el('nav', 'quick-jump-bar');
+  quickBar.setAttribute('aria-label', 'Schnell-Navigation');
+
+  const mkJump = (label, handler, isLinkStyle = false) => {
+    const b = el('button', `quick-jump-btn${isLinkStyle ? ' is-accent' : ''}`, label);
+    b.type = 'button';
+    b.addEventListener('click', handler);
+    return b;
+  };
+
+  quickBar.appendChild(
+    mkJump('Warm-up', () => {
+      warmupOpen = true;
+      render();
+      document.getElementById('sec-warmup')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })
+  );
+  quickBar.appendChild(
+    mkJump('Neuro-Reset', () => {
+      neuroOpen = true;
+      render();
+      document.getElementById('sec-neuro')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })
+  );
+  quickBar.appendChild(
+    mkJump('Übungen', () => {
+      document.getElementById('sec-exercises')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })
+  );
+  quickBar.appendChild(
+    mkJump(
+      'Bibliothek →',
+      () => {
+        switchTab('library');
+      },
+      true
+    )
+  );
+  container.appendChild(quickBar);
+
   // 3. Aktiver Tag Kopf
   const dayHero = el('section', 'day-hero');
   const heroTop = el('div', 'day-hero-top');
@@ -331,6 +389,7 @@ function renderTodayView(container) {
   // 4. Einklappbare Kurz-Module: Warm-up & Neuro-Reset
   const warmupDoneCount = checkIn.warmupDone.length;
   const wuAcc = el('details', 'module-accordion');
+  wuAcc.id = 'sec-warmup';
   wuAcc.open = warmupOpen;
   wuAcc.addEventListener('toggle', () => {
     warmupOpen = wuAcc.open;
@@ -372,6 +431,7 @@ function renderTodayView(container) {
   // Neuro-Reset Modul
   const neuroDoneCount = checkIn.neuroDone.length;
   const nrAcc = el('details', 'module-accordion module-neuro');
+  nrAcc.id = 'sec-neuro';
   nrAcc.open = neuroOpen;
   nrAcc.addEventListener('toggle', () => {
     neuroOpen = nrAcc.open;
@@ -410,13 +470,15 @@ function renderTodayView(container) {
     info.appendChild(el('span', 'mini-tag', nr.target));
     info.appendChild(el('h3', 'neuro-title', nr.name));
     info.appendChild(el('p', 'neuro-dose', nr.dose));
-    const cues = el('ul', 'cue-list compact');
-    for (const c of nr.cues) cues.appendChild(el('li', '', c));
-    info.appendChild(cues);
-    info.appendChild(el('p', 'safety-line', nr.safetyNote));
+
+    buildThreePartDetail(info, nr);
 
     const actions = el('div', 'neuro-actions');
-    const tBtn = el('button', 'btn btn-secondary btn-sm', nr.timerType === 'breath' ? 'Atem-Timer (2 Min.)' : `Timer (${nr.timerSeconds}s)`);
+    const tBtn = el(
+      'button',
+      'btn btn-secondary btn-sm',
+      nr.timerType === 'breath' ? 'Atem-Timer (2 Min.)' : `Timer (${nr.timerSeconds}s)`
+    );
     tBtn.type = 'button';
     tBtn.addEventListener('click', () => {
       timer.open({
@@ -457,6 +519,7 @@ function renderTodayView(container) {
 
   // 5. Die Tagesübungen
   const exList = el('div', 'exercise-list');
+  exList.id = 'sec-exercises';
   currentDay.exercises.forEach((rawEx, idx) => {
     const resolved = resolveExerciseForReadiness(rawEx, readiness);
     const log = getExerciseLog(rawEx.id);
@@ -523,15 +586,8 @@ function renderTodayView(container) {
     doseBar.appendChild(timerBtn);
     card.appendChild(doseBar);
 
-    // Cues & Sicherheitshinweis
-    const cues = el('ul', 'cue-list');
-    for (const cue of resolved.cues) {
-      cues.appendChild(el('li', '', cue));
-    }
-    card.appendChild(cues);
-    if (resolved.safetyNote) {
-      card.appendChild(el('p', 'safety-line', resolved.safetyNote));
-    }
+    // 3-teilige Struktur: Ausführung / Wofür es gut ist / Hinweise & typische Fehler
+    buildThreePartDetail(card, resolved);
 
     // Logging-Inputs
     const logGrid = el('div', 'log-grid');
@@ -657,17 +713,59 @@ function updateNavButtons() {
   });
 }
 
+function mountLibrary() {
+  const mainLibrary = document.getElementById('view-library');
+  renderLibraryView({
+    container: mainLibrary,
+    state,
+    libraryState,
+    onQueryChange: (nextQ) => {
+      libraryState.query = nextQ;
+      const active = document.activeElement;
+      const selStart = active && active.classList.contains('library-search-input') ? active.selectionStart : null;
+      mountLibrary();
+      const newInput = mainLibrary.querySelector('.library-search-input');
+      if (newInput && selStart !== null) {
+        newInput.focus();
+        newInput.setSelectionRange(selStart, selStart);
+      }
+    },
+    onCategoryChange: (cat) => {
+      libraryState.category = cat;
+      mountLibrary();
+    },
+    onToggleOpen: (id) => {
+      if (libraryState.openIds.has(id)) libraryState.openIds.delete(id);
+      else libraryState.openIds.add(id);
+      mountLibrary();
+    },
+    onOpenLightbox: openLightbox,
+    onOpenTimer: (opts) => timer.open(opts),
+    onSaveLog: (exId, patch) => {
+      saveExerciseLog(exId, patch);
+      mountLibrary();
+    },
+    getExerciseLog,
+    getLatestEntry: getLatestEntryDisplay,
+    onShowToast: showToast
+  });
+}
+
 function render() {
   updateNavButtons();
   const mainToday = document.getElementById('view-today');
+  const mainLibrary = document.getElementById('view-library');
   const mainProgress = document.getElementById('view-progress');
+
+  mainToday.hidden = activeTab !== 'today';
+  mainLibrary.hidden = activeTab !== 'library';
+  mainProgress.hidden = activeTab !== 'progress';
+
   if (activeTab === 'today') {
-    mainToday.hidden = false;
-    mainProgress.hidden = true;
     renderTodayView(mainToday);
+  } else if (activeTab === 'library') {
+    mountLibrary();
   } else {
-    mainToday.hidden = true;
-    mainProgress.hidden = false;
     renderProgressPanel({
       container: mainProgress,
       state,
@@ -693,9 +791,7 @@ function init() {
 
   document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeTab = btn.getAttribute('data-nav-tab') || 'today';
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      switchTab(btn.getAttribute('data-nav-tab') || 'today');
     });
   });
 

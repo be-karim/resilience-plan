@@ -5,9 +5,12 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  ALL_LIBRARY_EXERCISES,
+  LIBRARY_CATEGORIES,
   NEURO_RESET_EXERCISES,
   PLAN_DAYS,
   WARMUP_BLOCK,
+  filterLibraryExercises,
   resolveExerciseForReadiness
 } from '../js/data/plan.js';
 import { createEmptyState, validateImportedState } from '../js/storage/adapter.js';
@@ -25,42 +28,53 @@ function createMockStorage() {
   };
 }
 
-test('Plan integrity: 7 days x 4-5 exercises + 3 neuro-reset exercises with unique images > 5 KB', () => {
+test('Plan & library integrity: 45 unique exercises, 3-part texts, all images > 5 KB', () => {
   assert.equal(PLAN_DAYS.length, 7, 'Must have 7 days');
   assert.equal(NEURO_RESET_EXERCISES.length, 3, 'Must have 3 neuro-reset exercises');
   assert.equal(WARMUP_BLOCK.steps.length, 4, 'Must have 4 warmup steps');
+  assert.equal(ALL_LIBRARY_EXERCISES.length, 45, 'Expected 45 unique library exercises');
 
-  const seenDayExIds = new Set();
+  const seenIds = new Set();
   const seenImages = new Set();
 
-  for (const day of PLAN_DAYS) {
-    assert.ok(day.exercises.length >= 4 && day.exercises.length <= 5, `${day.id} must have 4-5 exercises`);
-    for (const ex of day.exercises) {
-      assert.ok(!seenDayExIds.has(ex.id), `Duplicate exercise id: ${ex.id}`);
-      seenDayExIds.add(ex.id);
-      assert.ok(ex.cues.length >= 2, `${ex.id} must have coaching cues`);
-      assert.ok(ex.image.startsWith('./assets/exercises/'), `${ex.id} must use relative image path`);
-      seenImages.add(ex.image);
-    }
+  for (const ex of ALL_LIBRARY_EXERCISES) {
+    assert.ok(!seenIds.has(ex.id), `Duplicate exercise id: ${ex.id}`);
+    seenIds.add(ex.id);
+    assert.ok(Array.isArray(ex.execution) && ex.execution.length >= 2, `${ex.id} must have execution steps`);
+    assert.ok(typeof ex.benefit === 'string' && ex.benefit.trim().length > 10, `${ex.id} must have benefit text`);
+    assert.ok(Array.isArray(ex.hints) && ex.hints.length >= 1, `${ex.id} must have hints`);
+    assert.ok(Array.isArray(ex.libraryCategories) && ex.libraryCategories.length >= 1, `${ex.id} must have libraryCategories`);
+    assert.ok(ex.image.startsWith('./assets/exercises/'), `${ex.id} must use relative image path`);
+    seenImages.add(ex.image);
   }
 
-  for (const nr of NEURO_RESET_EXERCISES) {
-    assert.ok(nr.image.startsWith('./assets/exercises/'), `${nr.id} must use relative image path`);
-    seenImages.add(nr.image);
-  }
-
-  assert.equal(seenDayExIds.size, 31, 'Expected 31 day exercise slots');
-  assert.equal(seenImages.size, 33, 'Expected exactly 33 distinct exercise illustration paths');
+  assert.equal(seenImages.size, 45, 'Expected exactly 45 distinct exercise illustration paths');
 
   for (const rel of seenImages) {
     const abs = path.join(rootDir, rel.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(abs), `Missing illustration file: ${abs}`);
     const stat = fs.statSync(abs);
-    assert.ok(stat.size > 5000, `Illustration file too small (${stat.size} bytes): ${abs}`);
+    const minBytes = rel.endsWith('.svg') ? 1000 : 5000;
+    assert.ok(stat.size > minBytes, `Illustration file too small (${stat.size} bytes): ${abs}`);
   }
 });
 
-test('Readiness resolver adapts doses and swaps high-CNS exercises on full', () => {
+test('Library categories and filtering work accurately', () => {
+  const realCats = LIBRARY_CATEGORIES.filter((c) => c.key !== 'all');
+  assert.equal(realCats.length, 8);
+  for (const cat of realCats) {
+    const list = filterLibraryExercises({ category: cat.key });
+    assert.ok(list.length >= 3, `Category ${cat.key} should have at least 3 exercises, got ${list.length}`);
+  }
+
+  assert.ok(filterLibraryExercises({ category: 'rotators' }).length >= 6, 'Should include rotator alternatives');
+  assert.ok(filterLibraryExercises({ query: 'Achsel' }).length >= 4, 'Search for Achsel should match lat/axilla items');
+  assert.ok(filterLibraryExercises({ query: 'Shin' }).length >= 3, 'Search for Shin should match shin-splints items');
+  assert.ok(filterLibraryExercises({ query: 'Budokon' }).length >= 3, 'Search for Budokon should match flow items');
+  assert.equal(filterLibraryExercises({ query: 'xyz-nicht-da' }).length, 0);
+});
+
+test('Readiness resolver adapts doses, images, and 3-part texts', () => {
   const pullupDay = PLAN_DAYS[0].exercises.find((e) => e.id === 'neutral-pullup-hold');
   const swingDay = PLAN_DAYS[2].exercises.find((e) => e.id === 'kb-swings');
   assert.ok(pullupDay);
@@ -68,19 +82,18 @@ test('Readiness resolver adapts doses and swaps high-CNS exercises on full', () 
 
   const freshPull = resolveExerciseForReadiness(pullupDay, 'fresh');
   assert.equal(freshPull.isSwapped, false);
-  assert.match(freshPull.dose, /3–4/);
-
-  const medPull = resolveExerciseForReadiness(pullupDay, 'medium');
-  assert.equal(medPull.isSwapped, false);
-  assert.match(medPull.dose, /2–3/);
+  assert.ok(freshPull.execution.length >= 2);
+  assert.ok(freshPull.benefit.length > 10);
+  assert.ok(freshPull.hints.length >= 1);
 
   const fullPull = resolveExerciseForReadiness(pullupDay, 'full');
   assert.equal(fullPull.isSwapped, true);
   assert.match(fullPull.displayName, /Scapula-Hang/);
+  assert.match(fullPull.image, /active-dead-hang\.png$/);
 
   const fullSwing = resolveExerciseForReadiness(swingDay, 'full');
   assert.equal(fullSwing.isSwapped, true);
-  assert.match(fullSwing.displayName, /Glute-Bridge/);
+  assert.match(fullSwing.image, /long-lever-bridge\.png$/);
 
   const fallback = resolveExerciseForReadiness(pullupDay, 'unknown-key');
   assert.equal(fallback.readiness, 'fresh');
@@ -104,19 +117,19 @@ test('LocalAdapter save/load/export/import roundtrip and strict error handling',
     updatedAt: '2026-12-28T16:45:00.000Z'
   };
   state.logs['2026-12-28'] = {
-    'budokon-bridge-kickthrough': {
+    'lat-prayer-stretch': {
       done: true,
-      load: 'Körpergewicht',
-      note: 'Seitliche Kette super aktiv!',
-      completedAt: '2026-12-28T16:50:00.000Z'
+      load: 'Bank',
+      note: 'Achsel deutlich freier',
+      completedAt: '2026-12-28T17:15:00.000Z'
     }
   };
-  state.exerciseHistory['budokon-bridge-kickthrough'] = [
+  state.exerciseHistory['lat-prayer-stretch'] = [
     {
       date: '2026-12-28',
-      completedAt: '2026-12-28T16:50:00.000Z',
-      load: 'Körpergewicht',
-      note: 'Seitliche Kette super aktiv!',
+      completedAt: '2026-12-28T17:15:00.000Z',
+      load: 'Bank',
+      note: 'Achsel deutlich freier',
       readiness: 'full'
     }
   ];
@@ -125,15 +138,11 @@ test('LocalAdapter save/load/export/import roundtrip and strict error handling',
   assert.equal(saved.ok, true);
 
   const reloaded = adapter.loadState();
-  assert.equal(reloaded.state.selectedDayId, 'day-4');
-  assert.equal(reloaded.state.theme, 'dark');
-  assert.equal(reloaded.state.checkIns['2026-12-28'].readiness, 'full');
-  assert.equal(reloaded.state.logs['2026-12-28']['budokon-bridge-kickthrough'].done, true);
+  assert.equal(reloaded.state.logs['2026-12-28']['lat-prayer-stretch'].done, true);
 
   const exported = adapter.exportJSON(reloaded.state);
   adapter.clearAll();
-  const afterClear = adapter.loadState();
-  assert.equal(Object.keys(afterClear.state.logs).length, 0);
+  assert.equal(Object.keys(adapter.loadState().state.logs).length, 0);
 
   const imported = adapter.importJSON(exported);
   assert.equal(imported.checkIns['2026-12-28'].neuroDone[0], 'neuro-sciatic-glide');

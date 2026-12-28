@@ -6,7 +6,7 @@ export const WARMUP_BLOCK = {
   steps: [
     {
       id: 'wu-beast-crab',
-      label: 'Beast & Crab Switches (langsam, schultern aktiv)',
+      label: 'Beast & Crab Switches (langsam, Schultern aktiv)',
       detail: '60–90 Sek. ruhiges Wechseln ohne in die Schultern zu sacken.'
     },
     {
@@ -27,6 +27,18 @@ export const WARMUP_BLOCK = {
   ]
 };
 
+export const LIBRARY_CATEGORIES = [
+  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (Tagesplan, Neuro-Reset & Extras)' },
+  { key: 'shin-splints', label: 'Shin Splints & 50 km', description: 'Schienbein, Soleus, Achillessehne & Fußgewölbe' },
+  { key: 'biceps-elbow', label: 'Bizepssehne & Ellbogen', description: 'Sehnen-Aufbau, Unterarm-Toleranz & Schulter-Entlastung' },
+  { key: 'rotators', label: 'Außen- & Innenrotation', description: 'Klassisch & athletische Alternativen zur Auswahl' },
+  { key: 'lat-axilla', label: 'Lat & Achsel', description: 'Durchblutung, Teres major, Subscapularis & Serratus' },
+  { key: 'posterior-hip', label: 'Hintere Kette & Hüfte', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
+  { key: 'gym-break-budokon', label: 'Turnen, Breaking & Budokon', description: 'Barren, Ringe, Balance, Seitkette & Flows' },
+  { key: 'daily-stretch', label: 'Alltag & Büro', description: 'Ohne Equipment in 60–90 Sek. zwischendurch' },
+  { key: 'neuro-reset', label: 'Nervensystem & Glides', description: 'Sanfte Nerve Glides & Vagus-Down-Regulation' }
+];
+
 export const NEURO_RESET_EXERCISES = [
   {
     id: 'neuro-sciatic-glide',
@@ -34,14 +46,21 @@ export const NEURO_RESET_EXERCISES = [
     image: './assets/exercises/neuro-sciatic-glide.png',
     target: 'Hintere Beinkette',
     dose: '8–10× sehr langsam/Seite',
+    defaultDose: '8–10× langsam / Seite',
+    tags: ['Nerve Glide', 'Hintere Kette'],
+    libraryCategories: ['neuro-reset', 'posterior-hip', 'daily-stretch'],
     timerSeconds: 45,
     timerType: 'hold',
-    cues: [
+    execution: [
       'Aufrecht auf Stuhl/Box sitzen: beim Strecken des Beins schaut der Blick gleichzeitig sanft nach oben (weiches Gleiten).',
       'Beim Beugen des Knies und Entspannen des Fußes senkt sich das Kinn leicht Richtung Brust.',
-      'Bewegung bleibt flüssig ohne Halten im maximalen Zug.'
+      'Bewegung flüssig im Atemrhythmus durchlaufen — nicht im Endpunkt verharren.'
     ],
-    safetyNote: 'Nur sanftes Gleiten (2–3/10) — niemals in Kribbeln, Brennen oder Taubheit ziehen!'
+    benefit: 'Löst neurale Schutzspannung in der hinteren Beinkette, damit Hamstrings sich wieder elastischer („flauschiger“) anfühlen.',
+    hints: [
+      'Nur sanftes Gleiten (Intensität 2–3/10) — niemals in Kribbeln, Brennen oder Taubheit ziehen.',
+      'Typischer Fehler: Bein hochreißen und Kopf gleichzeitig nach unten drücken (das spannt den Nerv statt ihn zu gleiten).'
+    ]
   },
   {
     id: 'neuro-median-glide',
@@ -49,14 +68,21 @@ export const NEURO_RESET_EXERCISES = [
     image: './assets/exercises/neuro-median-glide.png',
     target: 'Ellbogen & Bizeps-Kette',
     dose: '8–10× weich/Seite',
+    defaultDose: '8–10× weich / Seite',
+    tags: ['Nerve Glide', 'Ellbogen'],
+    libraryCategories: ['neuro-reset', 'biceps-elbow', 'daily-stretch'],
     timerSeconds: 45,
     timerType: 'hold',
-    cues: [
+    execution: [
       'Arm seitlich auf Schulterhöhe, Handfläche nach oben; Schulterblatt bleibt entspannt tief.',
       'Handgelenk sanft nach unten öffnen und Kopf gleichzeitig ZUR selben Armseite neigen (Slider, kein Zug).',
       'Zurück: Finger locker schließen und Kopf sanft zur Gegenseite kippen.'
     ],
-    safetyNote: 'Kein starkes Kribbeln in den Fingern erzwingen — bei Druckgefühl Bewegungsradius sofort halbieren.'
+    benefit: 'Entlastet das steife Gefühl entlang Bizepssehne, Ellbogenbeuge und Unterarm nach Kampfsport oder Laptop-Arbeit.',
+    hints: [
+      'Kein starkes Kribbeln in den Fingern erzwingen — bei Druckgefühl Radius sofort halbieren.',
+      'Typischer Fehler: Schulter beim Öffnen nach oben zum Ohr ziehen.'
+    ]
   },
   {
     id: 'neuro-vagus-salamander',
@@ -64,14 +90,21 @@ export const NEURO_RESET_EXERCISES = [
     image: './assets/exercises/neuro-vagus-salamander.png',
     target: 'Nervensystem-Reset',
     dose: '30–60 Sek./Seite + 2 Min. Atmung',
+    defaultDose: '30–60 Sek. / Seite + 2 Min. Atmung',
+    tags: ['Vagus', 'Reset'],
+    libraryCategories: ['neuro-reset', 'daily-stretch'],
     timerSeconds: 120,
     timerType: 'breath',
-    cues: [
-      'Ruhig sitzen oder lockerer Vierfüßlerstand: zuerst nur die Augen sanft zur rechten Seite wandern lassen.',
-      'Dann den Nacken leicht zur selben Seite neigen und ruhig weiteratmen (4 Sek. ein / 6–8 Sek. aus).',
+    execution: [
+      'Ruhig sitzen oder lockerer Vierfüßlerstand: zuerst nur die Augen entspannt zur rechten Seite wandern lassen.',
+      'Dann den Nacken minimal zur selben Seite neigen und ruhig atmen (4 Sek. ein / 6–8 Sek. aus).',
       'Warten, bis ein spontanes Gähnen, Seufzen oder tiefes Durchatmen einsetzt, dann Seite wechseln.'
     ],
-    safetyNote: 'Bewegung bleibt winzig und vollkommen entspannt — kein Dehnen erzwingen.'
+    benefit: 'Schaltet ein überlastetes Nervensystem spürbar aus dem Stress- in den Regenerationsmodus um.',
+    hints: [
+      'Die Bewegung bleibt winzig und völlig mühelos — kein Nacken-Dehnen erzwingen.',
+      'Typischer Fehler: Luft anhalten oder zu tief/hektisch in die Brust einatmen.'
+    ]
   }
 ];
 
@@ -122,6 +155,8 @@ export const PLAN_DAYS = [
         name: 'Kettlebell B-Stance RDL',
         image: './assets/exercises/kb-b-stance-rdl.png',
         tags: ['Hamstrings', 'Hüftstrecker'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
+        defaultDose: '3 × 8 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -133,18 +168,24 @@ export const PLAN_DAYS = [
             swapNote: 'Heute mit leichtem Gewicht oder ohne KB nur als saubere Hüftbeuge.'
           }
         },
-        cues: [
+        execution: [
           'Hinteres Bein dient nur als Stütze auf der Zehenspitze (80–90 % Last auf dem vorderen Bein).',
           'Hüfte weit nach hinten schieben, Brust stolz, Kettlebell nah am Schienbein führen.',
-          'Spüre die elastische Dehnung im hinteren Oberschenkel — kein Rundrücken.'
+          'Kontrolliert aus dem Gesäß aufrichten, ohne die Lendenwirbelsäule ins Hohlkreuz zu drücken.'
         ],
-        safetyNote: '24h-Regel: Wenn der untere Rücken morgens steifer ist, Last beim nächsten Mal um 20 % reduzieren.'
+        benefit: 'Stärkt Hamstrings und Hüftstrecker in der Dehnung — bringt elastische Ansteuerung statt steifem unterem Rücken.',
+        hints: [
+          '24h-Regel: Wenn der untere Rücken morgens steifer ist, Last beim nächsten Mal um 20 % reduzieren.',
+          'Typischer Fehler: Kettlebell zu weit vom Körper wegführen oder den Rücken rund machen.'
+        ]
       },
       {
         id: 'prone-snow-angels',
         name: 'Prone Floor Snow Angels (0,5–1 kg)',
         image: './assets/exercises/prone-snow-angels.png',
         tags: ['Außenrotation', 'Schulterblatt'],
+        libraryCategories: ['rotators', 'lat-axilla'],
+        defaultDose: '3 × 6–8 Wdh.',
         timerSeconds: 45,
         timerType: 'hold',
         modes: {
@@ -156,18 +197,24 @@ export const PLAN_DAYS = [
             swapNote: 'Ohne Scheiben ausführen — reine Bewegungswahrnehmung ohne Spannung.'
           }
         },
-        cues: [
-          'Stirn locker ablegen oder 1 cm über der Matte, Nacken bleibt lang.',
-          'Daumen aktiv nach oben drehen, Arme im weiten Bogen bis zur Hüfte führen.',
-          'Kein Hohlkreuz ziehen — Bauchnabel sanft nach innen halten.'
+        execution: [
+          'Bauchlage, Stirn locker ablegen oder 1 cm über der Matte, Nacken bleibt lang.',
+          'Daumen aktiv nach oben drehen, Arme im weiten Bogen nach hinten zur Hüfte führen.',
+          'Kurz über dem Gesäß halten, Schulterblätter sanft zusammen- und nach unten ziehen.'
         ],
-        safetyNote: 'Bei Ziehen in der vorderen Schulter zuerst ohne Gewicht arbeiten.'
+        benefit: 'Aktiviert hintere Schulter, untere Trapezmuskeln und Schulterblatt-Kontrolle als Gegenpol zur Kampfsport-Deckung.',
+        hints: [
+          'Bei Ziehen in der vorderen Schulter zuerst komplett ohne Gewicht arbeiten.',
+          'Typischer Fehler: Hohlkreuz ziehen oder den Kopf nach oben in den Nacken legen.'
+        ]
       },
       {
         id: 'neutral-pullup-hold',
         name: 'Neutral-Grip Klimmzug-Hold (90°)',
         image: './assets/exercises/neutral-pullup-hold.png',
         tags: ['Isometrie', 'Oberkörper'],
+        libraryCategories: ['biceps-elbow', 'lat-axilla'],
+        defaultDose: '3–4 × 15–25 Sek.',
         timerSeconds: 20,
         timerType: 'hold',
         modes: {
@@ -181,18 +228,24 @@ export const PLAN_DAYS = [
             swapNote: 'Ersetzt den 90°-Hold heute durch gelenkschonende Dekompression.'
           }
         },
-        cues: [
-          'Parallel-/Neutralgriff oder Ringe nutzen — schont Bizepssehne & Ellbogen.',
-          'Schultern aktiv weg von den Ohren nach unten ziehen.',
-          'Gleichmäßig weiteratmen, Kiefer und Gesicht locker lassen.'
+        execution: [
+          'Im Parallel-/Neutralgriff oder an Ringen in den 90°-Ellbogenwinkel ziehen.',
+          'Schultern aktiv weg von den Ohren nach unten drücken, Brustbein leicht heben.',
+          'Statisch halten, Kiefer locker lassen und gleichmäßig durch die Nase atmen.'
         ],
-        safetyNote: 'Kein Zusatzgewicht, solange die Bizepssehne oder Ellbogen sich steif anfühlen.'
+        benefit: 'Baut isometrische Zugkraft und Sehnen-Toleranz in Lat, Bizepssehne und Ellbogen auf — gelenkschonender als Obergriff.',
+        hints: [
+          'Kein Zusatzgewicht, solange Bizepssehne oder Ellbogen sich steif anfühlen.',
+          'Typischer Fehler: Schultern zu den Ohren hochziehen und die Luft anhalten.'
+        ]
       },
       {
         id: 'long-lever-bridge',
         name: 'Long-Lever Glute Bridge Hold',
         image: './assets/exercises/long-lever-bridge.png',
         tags: ['Durchblutung', 'Gesäß'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
+        defaultDose: '3 × 30–40 Sek.',
         timerSeconds: 35,
         timerType: 'hold',
         modes: {
@@ -200,12 +253,16 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 30 Sek.', tempo: 'gleichmäßige Spannung' },
           full: { dose: '2 × 25 Sek.', tempo: '4 Sek. ein / 6 Sek. aus' }
         },
-        cues: [
-          'Fersen weit vom Gesäß wegstellen (Knie nur leicht gebeugt), Zehen leicht anheben.',
-          'Fersen sanft in den Boden drücken und virtuell Richtung Gesäß ziehen.',
-          'Hüfte nicht ins Hohlkreuz überstrecken — Rippen bleiben unten.'
+        execution: [
+          'Rückenlage, Fersen weit vom Gesäß wegstellen (Knie nur leicht gebeugt), Zehen leicht anheben.',
+          'Becken anheben bis Schulter, Hüfte und Knie eine gerade Linie bilden.',
+          'Fersen sanft in den Boden drücken und virtuell Richtung Gesäß ziehen.'
         ],
-        safetyNote: 'Weckt Durchblutung und „Gummi-Gefühl“ in Hamstrings & Gesäß ohne Knie- oder Sehnenstress.'
+        benefit: 'Bringt schnell Durchblutung und echte Hamstring-Ansteuerung — schützt auf den späten Kilometern eines 50-km-Laufs.',
+        hints: [
+          'Rippen bleiben unten — kein Hohlkreuz nach oben drücken.',
+          'Typischer Fehler: Waden krampfen, weil die Füße zu flach oder zu nah stehen (leicht anpassen).'
+        ]
       }
     ]
   },
@@ -223,6 +280,8 @@ export const PLAN_DAYS = [
         name: 'Side-Lying External Rotation',
         image: './assets/exercises/sidelying-ext-rot.png',
         tags: ['Außenrotation', 'Rotatoren'],
+        libraryCategories: ['rotators', 'biceps-elbow'],
+        defaultDose: '3 × 12–15 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -230,18 +289,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 12 / Seite', tempo: '3 Sek. ablassen, kleine Last' },
           full: { dose: '2 × 10 / Seite (leicht)', tempo: 'ruhiges Gleiten ohne Schmerz' }
         },
-        cues: [
-          'Zusammengerolltes Handtuch zwischen oberen Ellbogen und Rippen klemmen.',
-          'Schulterblatt vor jedem Satz leicht nach hinten-unten setzen.',
-          'Nur den Unterarm zur Decke drehen — Oberkörper bleibt ruhig.'
+        execution: [
+          'Seitenlage, zusammengerolltes Handtuch fest zwischen oberen Ellbogen und Rippen klemmen.',
+          'Schulterblatt vorab leicht nach hinten-unten setzen.',
+          'Nur den Unterarm im 90°-Winkel zur Decke drehen und 3 Sek. kontrolliert ablassen.'
         ],
-        safetyNote: 'Mit 1–2 kg starten; bei mehr als 3/10 Ziehen Gewicht halbieren.'
+        benefit: 'Isolierte Kräftigung der schwachen Außenrotatoren — zentriert den Oberarmkopf und entlastet die Bizepssehne.',
+        hints: [
+          'Wenn dir Seitenlage nicht liegt: nutze in der Bibliothek eine der 5 sportlicheren Rotatoren-Alternativen.',
+          'Typischer Fehler: Mit dem Oberkörper nach hinten aufdrehen oder zu schweres Gewicht nehmen.'
+        ]
       },
       {
         id: 'kb-arm-bar',
         name: 'Kettlebell Arm Bar',
         image: './assets/exercises/kb-arm-bar.png',
         tags: ['Zentrierung', 'BWS'],
+        libraryCategories: ['rotators', 'lat-axilla', 'biceps-elbow'],
+        defaultDose: '3 × 30 Sek. / Seite',
         timerSeconds: 30,
         timerType: 'hold',
         modes: {
@@ -253,18 +318,24 @@ export const PLAN_DAYS = [
             swapNote: 'Ohne KB nur mit Faust/leichter Flasche als sanfte Mobilisation.'
           }
         },
-        cues: [
-          'KB-Arm bleibt die ganze Zeit senkrecht stabil über dem Schultergelenk.',
-          'Langsam auf die Gegenseite rollen und das gebeugte Bein entspannt vorn ablegen.',
-          'Bei jedem Ausatmen den Brustkorb etwas weicher öffnen.'
+        execution: [
+          'Aus der Rückenlage eine Kettlebell senkrecht nach oben über der Schulter stabilisieren.',
+          'Gegenarm über Kopf legen und langsam über die Seite abrollen, oberes Bein gebeugt vorn ablegen.',
+          'Bei jedem Ausatmen Brustkorb und Achsel weich Richtung Matte sinken lassen.'
         ],
-        safetyNote: 'Wähle ein Gewicht, bei dem du die Schulter ohne Zittern tief halten kannst.'
+        benefit: 'Athletische Schulter-Zentrierung mit gleichzeitiger Brustwirbelsäulen- und Achsel-Öffnung (viel dynamischer als reine Reha).',
+        hints: [
+          'Gewicht so wählen, dass die Schulter ohne Zittern stabil tief bleibt.',
+          'Typischer Fehler: Ellbogen leicht beugen oder die KB aus der Senkrechten kippen.'
+        ]
       },
       {
         id: 'eccentric-hammer-curl',
         name: 'Exzentrischer Hammer-Curl',
         image: './assets/exercises/eccentric-hammer-curl.png',
         tags: ['Bizepssehne', 'Ellbogen'],
+        libraryCategories: ['biceps-elbow'],
+        defaultDose: '3 × 10–12 Wdh.',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -272,35 +343,45 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 10 Wdh.', tempo: '4 Sek. ablassen, moderat' },
           full: { dose: '2 × 8 Wdh. (leicht)', tempo: 'weich, ohne Unterarm-Pump' }
         },
-        cues: [
-          'Neutralgriff (Daumen nach vorn/oben) schont die Bizepssehne und den Ellbogen.',
-          'Ellbogen bleiben ruhig neben den Rippen — Schulter nicht nach vorn ziehen.',
-          'Fokus auf die langsame 4-Sekunden-Absenkphase für belastbare Sehnen.'
+        execution: [
+          'Aufrecht stehen, Hanteln im Neutralgriff (Daumen zeigen nach vorn/oben) halten.',
+          'Zügig beugen, dann die Arme sehr langsam über 4 volle Sekunden absenken.',
+          'Ellbogen bleiben ruhig neben den Rippen ohne Schwung aus der Hüfte.'
         ],
-        safetyNote: 'Bei Morgensteifigkeit am nächsten Tag Last oder Satzanzahl senken.'
+        benefit: 'Sehnen lieben langsame exzentrische Last: baut gezielt die Bizepssehne und Ellbogenbeuger gegen das steife Gefühl auf.',
+        hints: [
+          'Bei Morgensteifigkeit am nächsten Tag Last oder Satzanzahl leicht senken.',
+          'Typischer Fehler: Schulter beim Hochheben nach vorn einrollen.'
+        ]
       },
       {
         id: 'ring-support-hold',
         name: 'Barren- / Ring-Support Hold',
         image: './assets/exercises/ring-support-hold.png',
         tags: ['Turnen', 'Stütz'],
+        libraryCategories: ['gym-break-budokon', 'biceps-elbow', 'rotators'],
+        defaultDose: '3 × 20–30 Sek.',
         timerSeconds: 25,
         timerType: 'hold',
         modes: {
           fresh: { dose: '3 × 20–30 Sek.', tempo: 'Arme gestreckt, Hände leicht außen (RTO)' },
           medium: { dose: '2 × 20 Sek.', tempo: 'saubere Schulter-Depression' },
           full: {
-            dose: '2 × 15 Sek. (leicht erhöht/Füße stützen)',
+            dose: '2 × 15 Sek. (Füße leicht stützen)',
             tempo: 'Fokus langer Hals & ruhige Atmung',
             swapNote: 'Mit leicht aufgestellten Zehenspitzen entlasten, kein Kraft-Grind.'
           }
         },
-        cues: [
-          'Ellbogen ganz strecken und Schultern kraftvoll nach unten weg von den Ohren drücken.',
-          'Hände/Ringe sanft nach außen drehen — fördert direkt die Außenrotation.',
-          'Bauch und Gesäß leicht aktiv, kein Hohlkreuz.'
+        execution: [
+          'In den Stütz auf Turnringen oder Barren gehen, Ellbogen vollständig strecken.',
+          'Schultern kraftvoll nach unten weg von den Ohren drücken (langer Hals).',
+          'Hände bzw. Ringe sanft nach außen drehen (RTO) und ruhigen Core halten.'
         ],
-        safetyNote: 'Baut die Basis für alle späteren Barren- und Ring-Skills (Dips, L-Sit, Muscle-up).'
+        benefit: 'Das Fundament für alle späteren Turnen-Skills (Dips, L-Sit, Muscle-up) — trainiert zugleich gestreckte Bizepssehne & Außenrotation.',
+        hints: [
+          'Erst sauber halten ohne zu zittern, bevor du die Ringe weiter nach außen drehst.',
+          'Typischer Fehler: In die Schultern einsinken oder die Ellbogen minimal gebeugt lassen.'
+        ]
       }
     ]
   },
@@ -311,13 +392,15 @@ export const PLAN_DAYS = [
     subtitle: 'Soleus, Achilles, Fuß & federnde Hüfte',
     focusTags: ['Lauf-Prehab', 'Sehnen'],
     estimatedMinutes: 20,
-    downRegNote: 'Starke Waden- und Achillessehnen machen jeden Kilometer leichter und federn Landungen sauber ab.',
+    downRegNote: 'Starke Waden- und Achillessehnen machen jeden Kilometer leichter und beugen Shin Splints zuverlässig vor.',
     exercises: [
       {
         id: 'soleus-iso-hold',
         name: 'Seated Bent-Knee Calf Raise Hold',
         image: './assets/exercises/soleus-iso-hold.png',
         tags: ['Soleus', 'Isometrie'],
+        libraryCategories: ['shin-splints', 'posterior-hip'],
+        defaultDose: '3 × 35–45 Sek.',
         timerSeconds: 40,
         timerType: 'hold',
         modes: {
@@ -325,18 +408,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 35 Sek.', tempo: 'konstante Fersenhöhe' },
           full: { dose: '2 × 30 Sek.', tempo: 'Körpergewicht + 4/6-Atmung' }
         },
-        cues: [
-          'Knie im 90°-Winkel halten — trifft gezielt den tiefen Soleus-Muskel.',
-          'Fersen maximal hoch auf den Vorfuß drücken, Gewicht gleichmäßig über Groß- und Kleinzehe.',
-          'Ruhig atmen — isometrische Haltearbeit beruhigt auch gereizte Sehnen.'
+        execution: [
+          'Aufrecht auf Bank oder Stuhl sitzen, Knie im 90°-Winkel, Gewicht auf den Oberschenkeln.',
+          'Fersen maximal hoch auf den Vorfuß drücken und isometrisch halten.',
+          'Last gleichmäßig über Groß- und Kleinzehenballen verteilen.'
         ],
-        safetyNote: 'Pflichtbaustein für 50 km: der Soleus übernimmt den Großteil der Lauf-Dauerlast.'
+        benefit: 'Der tiefe Soleus trägt beim 50-km-Lauf den größten Teil der Dauerlast und dämpft Zugkräfte vom Schienbein (Shin-Splints-Schutz).',
+        hints: [
+          'Isometrisches Halten beruhigt auch leicht gereizte Achillessehnen.',
+          'Typischer Fehler: Über die Außenkante des Fußes wegkippen.'
+        ]
       },
       {
         id: 'sl-calf-raise',
         name: 'Single-Leg Calf Raise (Stufe)',
         image: './assets/exercises/sl-calf-raise.png',
         tags: ['Achillessehne', 'Kraft'],
+        libraryCategories: ['shin-splints'],
+        defaultDose: '3 × 10–12 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -344,18 +433,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 10 / Seite', tempo: '3 Sek. runter' },
           full: { dose: '2 × 10 beidbeinig', tempo: 'sehr langsam & sanft' }
         },
-        cues: [
-          'Knie bleibt aktiv gestreckt (trifft den Gastrocnemius & die Achillessehne).',
-          'Mit einer Hand leicht an der Wand stabilisieren, um volle Höhe zu erreichen.',
-          'Kontrolliert tief absenken — nicht in die Dehnung fallen lassen.'
+        execution: [
+          'Einbeinig mit dem Vorfuß auf eine Stufenkante stellen, Hand leicht an die Wand.',
+          'Knie gestreckt halten, hoch auf den Ballen drücken und oben kurz stoppen.',
+          'Über 3 Sekunden kontrolliert tief unter Stufenniveau absenken.'
         ],
-        safetyNote: 'Wenn die Achillessehne morgens zwickt, auf die Soleus-Isometrie beschränken.'
+        benefit: 'Erhöht die Belastbarkeit von Wade und Achillessehne für lange Distanzen und explosive Kampfsport-Schrittarbeit.',
+        hints: [
+          'Wenn die Achillessehne morgens zwickt, auf die Soleus-Isometrie beschränken.',
+          'Typischer Fehler: Knie leicht beugen oder unten in die Dehnung federn.'
+        ]
       },
       {
         id: 'kb-swings',
         name: 'Two-Handed Kettlebell Swing',
         image: './assets/exercises/kb-swings.png',
         tags: ['Elastizität', 'Hüft-Snap'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
+        defaultDose: '4 × 12 Wdh.',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -369,18 +464,24 @@ export const PLAN_DAYS = [
             swapNote: 'Ersetzt explosive Swings heute, um das Nervensystem nicht hochzufahren.'
           }
         },
-        cues: [
-          'Die Kraft kommt aus dem Hüft-Snap — Arme bleiben wie lockere Seile.',
-          'KB tief zwischen den Beinen hindurchführen, gerader Rücken.',
-          'Oben kurz vollständig aufrichten (Plank im Stehen), nicht nach hinten lehnen.'
+        execution: [
+          'Aus einer tiefen Hüftbeuge (gerader Rücken) die Kettlebell eng zwischen die Beine führen.',
+          'Hüfte explosiv strecken bis du wie in einer stehenden Plank aufrichtest.',
+          'Die Arme bleiben lockere Seile — die KB schwebt von selbst bis Brusthöhe.'
         ],
-        safetyNote: 'Trainiert genau das elastische „Gummi-Gefühl“ in Gesäß und Hamstrings.'
+        benefit: 'Trainiert genau das elastische „Gummi-Gefühl“ und massive Durchblutung in Gesäß und hinterer Beinkette.',
+        hints: [
+          'Mit voller Satzpause arbeiten — Swings sind Explosivität, kein gehetztes Cardio.',
+          'Typischer Fehler: In eine Kniebeuge fallen oder oben ins Hohlkreuz zurücklehnen.'
+        ]
       },
       {
         id: 'tibialis-short-foot',
         name: 'Wall Tibialis Raises & Short-Foot',
         image: './assets/exercises/tibialis-short-foot.png',
         tags: ['Schienbein', 'Fuß'],
+        libraryCategories: ['shin-splints', 'daily-stretch'],
+        defaultDose: '3 × 15–20 Wdh.',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -388,12 +489,16 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 15 Wdh.', tempo: 'saubere Kontrolle' },
           full: { dose: '2 × 12 Wdh.', tempo: 'entspannt, kein Brennen erzwingen' }
         },
-        cues: [
-          'Rücken an die Wand lehnen, Füße ca. zwei Fußlängen nach vorn setzen.',
-          'Vorfüße aktiv zu den Schienbeinen hochziehen, kurz oben stoppen.',
-          'Danach im Stand kurz das Fußgewölbe leicht anspannen (Short-Foot).'
+        execution: [
+          'Rücken an die Wand lehnen, Füße zwei Fußlängen nach vorn setzen.',
+          'Vorfüße und Zehen aktiv zu den Schienbeinen hochziehen, kurz oben halten.',
+          'Kontrolliert absenken; im Anschluss kurz im Stand das Fußgewölbe leicht spannen (Short-Foot).'
         ],
-        safetyNote: 'Schützt vor Schienbeinkanten-Problemen und stärkt das Fußgewölbe.'
+        benefit: 'Direkte Nummer-1-Vorbeugung gegen Shin Splints (Schienbeinkantensyndrom) und stärkt den Vorfuß-Aufsatz beim Laufen.',
+        hints: [
+          'Füße näher zur Wand = leichter, weiter weg = intensiver.',
+          'Typischer Fehler: Hüfte von der Wand ablösen oder Schwung holen.'
+        ]
       }
     ]
   },
@@ -403,14 +508,16 @@ export const PLAN_DAYS = [
     title: 'Budokon & Hüft-Aktivierung',
     subtitle: 'Seitliche Kette, Hüftbeuger & -strecker',
     focusTags: ['Budokon', 'Hüfte'],
-    estimatedMinutes: 20,
-    downRegNote: 'Dein Büro-Gegengift: aktiviert Hüftbeuger, Hüftstrecker und die seitliche Kette mit deiner Budokon-Brücken-Übung.',
+    estimatedMinutes: 22,
+    downRegNote: 'Dein Büro-Gegengift: aktiviert Hüftbeuger, Hüftstrecker und die seitliche Kette mit deinen Budokon-Übungen.',
     exercises: [
       {
         id: 'budokon-bridge-kickthrough',
         name: 'Budokon Bridge Side-Kickthrough',
         image: './assets/exercises/budokon-bridge-kickthrough.png',
         tags: ['Seitliche Kette', 'Brücke'],
+        libraryCategories: ['gym-break-budokon', 'posterior-hip'],
+        defaultDose: '3 × 15–20 Sek. / Seite',
         timerSeconds: 20,
         timerType: 'hold',
         modes: {
@@ -418,18 +525,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 15 Sek. / Seite', tempo: 'saubere Ausrichtung & Atmung' },
           full: { dose: '2 × 12 Sek. / Seite', tempo: 'ruhig halten, ohne Maximalspannung' }
         },
-        cues: [
+        execution: [
           'Aus der Brücke einen Arm unter dem Körper durchfädeln, Gegenhand stützt stabil neben der Brust.',
-          'Gegenbein Richtung Stützarm ziehen und kontrolliert komplett ausstrecken.',
-          'Standbein drückt dich kraftvoll vom Boden weg — volle Aktivierung der seitlichen Kette!'
+          'Gegenbein Richtung Stützarm ziehen und kontrolliert komplett seitlich ausstrecken.',
+          'Standbein drückt den ganzen Körper aktiv vom Boden weg.'
         ],
-        safetyNote: 'Schulter der Stützhand aktiv nach außen rotieren (Schraubdeckel-Gefühl), kein Einsinken.'
+        benefit: 'Weckt die gesamte seitliche Kette, Hüftstrecker und Rumpfstabilität — deine Referenzübung aus dem Budokon.',
+        hints: [
+          'Schulter der Stützhand aktiv nach außen rotieren (Schraubdeckel-Gefühl), nicht einsinken.',
+          'Typischer Fehler: Hüfte absacken lassen oder die Luft anhalten.'
+        ]
       },
       {
         id: 'kb-hip-flexor-march',
         name: 'Kettlebell Hip Flexor Lift (Psoas)',
         image: './assets/exercises/kb-hip-flexor-march.png',
         tags: ['Hüftbeuger', 'Aktivierung'],
+        libraryCategories: ['posterior-hip', 'shin-splints', 'gym-break-budokon'],
+        defaultDose: '3 × 8 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
         modes: {
@@ -437,18 +550,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 8 / Seite', tempo: 'ruhiger Stand, kein Ausweichen' },
           full: { dose: '2 × 6 / Seite (ohne KB)', tempo: 'reine Ansteuerung & Atmung' }
         },
-        cues: [
-          'Aufrecht stehen (oder aufrecht sitzen), Fuß in leichten KB-Griff einhaken oder ohne Gewicht starten.',
-          'Knie aktiv über Hüfthöhe hochziehen — Oberkörper kippt NICHT nach hinten.',
-          '2 Sekunden sauber oben halten, bevor du kontrolliert absetzt.'
+        execution: [
+          'Aufrecht stehen (oder sitzen), Fuß in leichten KB-Griff einhaken oder ohne Gewicht starten.',
+          'Knie aktiv über Hüfthöhe hochziehen — Oberkörper bleibt komplett gerade.',
+          'Oben 2 Sekunden sauber halten, dann kontrolliert absenken.'
         ],
-        safetyNote: 'Macht kurze, schwache Sitz-Hüftbeuger wieder stark und entlastet die hintere Kette.'
+        benefit: 'Stärkt schwache, durchs Sitzen „eingeschlafene“ Hüftbeuger — wichtig für Kicks, L-Sit und langen Laufschritt.',
+        hints: [
+          'Bei Bedarf mit einer Hand leicht an Wand oder Stuhl stützen.',
+          'Typischer Fehler: Oberkörper nach hinten lehnen, um das Knie höher zu mogeln.'
+        ]
       },
       {
         id: 'half-kneeling-hip-stretch',
         name: 'Aktiver Halbkniender Hüftbeuger-Stretch',
         image: './assets/exercises/half-kneeling-hip-stretch.png',
         tags: ['Hüftöffnung', 'Büro-Ausgleich'],
+        libraryCategories: ['posterior-hip', 'daily-stretch'],
+        defaultDose: '3 × 30–40 Sek. / Seite',
         timerSeconds: 35,
         timerType: 'hold',
         modes: {
@@ -456,18 +575,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 30 Sek. / Seite', tempo: 'saubere Beckenkippung' },
           full: { dose: '2 × 40 Sek. / Seite', tempo: '4/6-Atmung, entspannen' }
         },
-        cues: [
-          'Becken bewusst nach hinten kippen (Gesäß hinten fest anspannen).',
-          'Erst dann wenige Zentimeter nach vorn schieben — kein Hohlkreuz!',
-          'Arm der gedehnten Seite optional leicht nach oben öffnen.'
+        execution: [
+          'Im 90/90-Kniestand das Becken bewusst nach hinten kippen (Gesäß hinten fest anspannen).',
+          'Erst dann wenige Zentimeter nach vorn schieben bis ein sanfter Zug vorn entsteht.',
+          'Arm der gedehnten Seite optional leicht über Kopf strecken.'
         ],
-        safetyNote: 'Knie auf gefalteter Matte abpolstern; sanfter Zug vorn am Oberschenkel genügt.'
+        benefit: 'Löst die Dauerverkürzung vom Bürojob und lässt Gesäß und Hamstrings danach wieder viel freier arbeiten.',
+        hints: [
+          'Hinteres Knie bequem auf gefalteter Matte abpolstern.',
+          'Typischer Fehler: Weit nach vorn fallen und dabei ins Hohlkreuz ausweichen.'
+        ]
       },
       {
         id: 'copenhagen-plank',
         name: 'Copenhagen Side Plank (kurzer Hebel)',
         image: './assets/exercises/copenhagen-plank.png',
         tags: ['Adduktoren', 'Becken'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
+        defaultDose: '3 × 20–30 Sek. / Seite',
         timerSeconds: 25,
         timerType: 'hold',
         modes: {
@@ -479,18 +604,24 @@ export const PLAN_DAYS = [
             swapNote: 'Weniger Hebel für einen ruhigen Beckenstabi-Reiz.'
           }
         },
-        cues: [
-          'Oberes Knie liegt stabil auf Bank oder Box, Ellbogen direkt unter der Schulter.',
-          'Schulter kraftvoll aus dem Gelenk drücken — Hals bleibt lang.',
-          'Schützt Leiste, Hüfte und Knie bei Kicks, Grappling und langen Läufen.'
+        execution: [
+          'Seitenstütz auf dem Unterarm, oberes gebeugtes Knie liegt flach auf Bank oder Box.',
+          'Becken anheben bis eine gerade Seitenlinie entsteht, unteres Bein schwebt frei.',
+          'Stützschulter kraftvoll vom Boden wegdrücken, Hals bleibt lang.'
         ],
-        safetyNote: 'Bei Ziehen in der Innenseite Knie näher Richtung Hüfte auf die Bank legen.'
+        benefit: 'Schützt Leiste, Hüftgelenk und Beinachse bei Kicks, Grappling, Trails und schnellen Richtungswechseln.',
+        hints: [
+          'Bei Ziehen in der Innenseite Knie näher Richtung Hüfte auf die Bank legen.',
+          'Typischer Fehler: Hüfte nach hinten rausdrehen oder in der Stützschulter einsinken.'
+        ]
       },
       {
         id: 'budokon-side-kickthrough',
         name: 'Loaded Beast → Side Kickthrough',
         image: './assets/exercises/budokon-side-kickthrough.png',
         tags: ['Seitliche Kette', 'Flow'],
+        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators'],
+        defaultDose: '3 × 6 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
         modes: {
@@ -498,12 +629,16 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 5 / Seite', tempo: 'saubere Stütz-Außenrotation' },
           full: { dose: '2 × 4 / Seite', tempo: 'sehr langsam, Knie zwischendurch absetzen' }
         },
-        cues: [
+        execution: [
           'Aus dem schwebenden Vierfüßler (Loaded Beast) löst eine Hand eng an die Rippen.',
           'Das diagonale Bein kickt komplett gestreckt seitlich unter dem Körper durch.',
-          'Unterstützt die Budokon-Brücke: schräge Kette, Hüfte & Stützschulter arbeiten zusammen.'
+          'Endposition 1 Sekunde sauber über dem Boden halten und flüssig zurückkehren.'
         ],
-        safetyNote: 'Stützarm aktiv nach außen rotieren; bei Ellbogen-Druck kürzer halten.'
+        benefit: 'Dynamische Ergänzung zur Budokon-Brücke: trainiert schräge Rumpfkette, Hüftkontrolle und Stütz-Außenrotation in einem Flow.',
+        hints: [
+          'Stützarm aktiv nach außen in den Boden drehen — schützt Ellbogen & Bizepssehne.',
+          'Typischer Fehler: Mit zu hohem Gesäß durchhüpfen statt tief und leise zu drehen.'
+        ]
       }
     ]
   },
@@ -513,7 +648,7 @@ export const PLAN_DAYS = [
     title: 'Turnen & Breaking Prep',
     subtitle: 'Hollow, L-Sit, Balance & Schulter-Dekompression',
     focusTags: ['Turnen', 'Breaking'],
-    estimatedMinutes: 20,
+    estimatedMinutes: 22,
     downRegNote: 'Spielerische Skill-Vorbereitung für Barren, Ringe und Freezes — technisch, frisch und niemals bis zum Zittern.',
     exercises: [
       {
@@ -521,6 +656,8 @@ export const PLAN_DAYS = [
         name: 'Turnen Hollow Body Hold',
         image: './assets/exercises/hollow-body-hold.png',
         tags: ['Core', 'Turnen'],
+        libraryCategories: ['gym-break-budokon'],
+        defaultDose: '3 × 20–30 Sek.',
         timerSeconds: 25,
         timerType: 'hold',
         modes: {
@@ -528,18 +665,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 20 Sek.', tempo: 'Knie leicht anziehen für Kontrolle' },
           full: { dose: '2 × 20 Sek. (Tuck)', tempo: 'ruhige Ausatmung, Spannung halten' }
         },
-        cues: [
-          'Unterer Rücken bleibt zu 100 % flach auf der Matte — keine Lücke!',
-          'Wenn der Rücken abhebt, Beine höher oder ein Knie enger anziehen.',
-          'Fundament für Handstand, Ring-Arbeit, Barren und Freezes.'
+        execution: [
+          'Rückenlage: unteren Rücken fest in die Matte pressen (keine Hand darf darunter passen).',
+          'Schulterblätter und Beine knapp über dem Boden anheben in eine saubere Bananenform.',
+          'Position mit ruhiger kurzer Bauchatmung halten.'
         ],
-        safetyNote: 'Lieber saubere Tuck-Form als ins Hohlkreuz zu fallen.'
+        benefit: 'Universelles Core-Fundament für Handstand, Ring-Elemente, Barren und kontrollierte Breaking-Freezes.',
+        hints: [
+          'Sobald der untere Rücken leicht abhebt, Knie weiter anziehen (Tuck-Variante).',
+          'Typischer Fehler: Beine zu tief halten und aus der Lendenwirbelsäule überstrecken.'
+        ]
       },
       {
         id: 'tuck-lsit-prep',
         name: 'Barren / Boden Tuck-L-Sit Prep',
         image: './assets/exercises/tuck-lsit-prep.png',
         tags: ['Parallettes', 'Kompression'],
+        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        defaultDose: '4 × 10–15 Sek.',
         timerSeconds: 15,
         timerType: 'hold',
         modes: {
@@ -551,18 +694,24 @@ export const PLAN_DAYS = [
             swapNote: 'Füße auf den Boden/Blöcken leicht entlasten.'
           }
         },
-        cues: [
-          'Hände auf niedrigen Parallettes, Barren oder Yogablöcken abstützen.',
-          'Schultern tief weg von den Ohren drücken — Brust leicht nach vorn.',
-          'Knie aktiv Richtung Brust ziehen (trainiert gleich den Hüftbeuger mit!).'
+        execution: [
+          'Hände auf Parallettes, Barren oder Yogablöcken abstützen, Arme komplett strecken.',
+          'Schultern aktiv tief weg von den Ohren drücken — Brust leicht nach vorn.',
+          'Gesäß anheben und Knie fest Richtung Brust ziehen.'
         ],
-        safetyNote: 'Aufhören, sobald die Ellbogen leicht beugen oder die Schultern hochziehen.'
+        benefit: 'Verbindet Barren-Stützkraft, Schulter-Depression (Lat/Serratus) und aktive Hüftbeuger-Kraft.',
+        hints: [
+          'Lieber kurze, saubere 10-Sek.-Versuche mit gestreckten Armen als Durchkämpfen.',
+          'Typischer Fehler: Schultern einsinken lassen oder die Ellbogen leicht beugen.'
+        ]
       },
       {
         id: 'frog-stand-wrist-prep',
         name: 'Frog Stand (Baby-Freeze Prep)',
         image: './assets/exercises/frog-stand-wrist-prep.png',
         tags: ['Breaking', 'Balance'],
+        libraryCategories: ['gym-break-budokon', 'biceps-elbow'],
+        defaultDose: '4 × 10–20 Sek.',
         timerSeconds: 20,
         timerType: 'hold',
         modes: {
@@ -574,18 +723,24 @@ export const PLAN_DAYS = [
             swapNote: 'Heute reine Balance-Wahrnehmung ohne Risiko.'
           }
         },
-        cues: [
-          'Finger weit spreizen und leicht in den Boden krallen — sie bremsen nach vorn.',
-          'Knie sauber auf den Oberarmen/Ellbogen ablegen, Gewicht langsam vorverlagern.',
-          'Kopf/Blick ca. 30 cm vor den Händen halten — perfekte Vorstufe für Breaking-Freezes.'
+        execution: [
+          'Tiefe Hocke, Hände schulterbreit mit weit gespreizten Fingern fest am Boden.',
+          'Knie außen auf die Oberarme/Ellbogen legen, Blick ca. 30 cm nach vorn richten.',
+          'Gewicht langsam nach vorn verlagern bis die Füße sanft abheben.'
         ],
-        safetyNote: 'Weiche Unterlage/Kissen vor den Kopf legen; bei Handgelenksdruck Pause verlängern.'
+        benefit: 'Spielerischer Einstieg in Balance, Handgelenks-Kontrolle und erste Breaking-Freezes.',
+        hints: [
+          'Weiches Kissen vor den Kopf legen — nimmt sofort die Angst vorm Kippen.',
+          'Typischer Fehler: Nach unten auf die Hände schauen (dadurch fällt man leichter nach vorn).'
+        ]
       },
       {
         id: 'active-dead-hang',
         name: 'Aktiver Dead Hang (Scapula Pull)',
         image: './assets/exercises/active-dead-hang.png',
         tags: ['Dekompression', 'Griffkraft'],
+        libraryCategories: ['lat-axilla', 'biceps-elbow', 'rotators'],
+        defaultDose: '3 × 30–45 Sek.',
         timerSeconds: 35,
         timerType: 'hold',
         modes: {
@@ -593,18 +748,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 30 Sek.', tempo: 'ruhig & kontrolliert' },
           full: { dose: '2 × 30 Sek. (locker passiv)', tempo: 'lange Ausatmung, Wirbelsäule lösen' }
         },
-        cues: [
-          'Ringe oder Klimmzugstange — gestreckte Arme bleiben lang.',
-          'Schulterblätter sanft nach unten und hinten ziehen, Brust öffnet sich.',
-          'Schafft Platz im Schultergelenk und entspannt nach Stütz-/Freeze-Übungen.'
+        execution: [
+          'An Ringen oder Stange mit gestreckten Armen aushängen.',
+          'Schulterblätter bewusst nach unten-hinten ziehen ohne die Ellbogen zu beugen.',
+          'Langsam und tief durchatmen — Brustkorb und Achseln werden lang.'
         ],
-        safetyNote: 'Bei Reizung in der vorderen Schulter Füße leicht aufstellen, um 30 % Last zu nehmen.'
+        benefit: 'Öffnet den engen Schulter- und Achselbereich, fördert Durchblutung im Lat und entlastet nach Stütz-/Freeze-Übungen.',
+        hints: [
+          'Bei Reizung in der vorderen Schulter Füße leicht aufstellen (~30 % weniger Last).',
+          'Typischer Fehler: Ellbogen anbeugen statt rein aus den Schulterblättern zu arbeiten.'
+        ]
       },
       {
         id: 'crab-reach-bridge',
         name: 'Crab Reach (Einarmige Brücke)',
         image: './assets/exercises/crab-reach-bridge.png',
         tags: ['Hüftstrecker', 'Seitliche Kette'],
+        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        defaultDose: '3 × 5 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
         modes: {
@@ -612,12 +773,16 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 4 / Seite', tempo: 'kontrolliert hochdrücken' },
           full: { dose: '2 × 4 / Seite', tempo: '4/6-Atmung, halbe Brückenhöhe' }
         },
-        cues: [
-          'Aus dem Crab-Sitz die Hüfte kraftvoll aus den Fersen nach oben drücken.',
-          'Ein Arm stützt gestreckt am Boden, der andere greift im Bogen über das Gesicht.',
-          'Verbindet Hüftstrecker, Brustwirbelsäule & Außenrotation — top Vorstufe für Turnen/Breaking.'
+        execution: [
+          'Aus dem Crab-Sitz die Hüfte kraftvoll aus den Fersen nach oben in die Brücke drücken.',
+          'Ein Arm stützt gestreckt am Boden, der andere greift im weiten Bogen über das Gesicht.',
+          'Brustkorb und Hüfte 2 Sekunden lang öffnen, dann kontrolliert zurücksetzen.'
         ],
-        safetyNote: 'Stützhand leicht nach außen ausrichten, Nacken entspannt der Bewegung folgen lassen.'
+        benefit: 'Verbindet Hüftstrecker, Brustwirbelsäule, Achsel-Öffnung und einarmige Stütz-Stabilität — starker Baustein für Budokon & Breaking.',
+        hints: [
+          'Stützhand leicht nach außen ausrichten, Nacken entspannt der Hand folgen lassen.',
+          'Typischer Fehler: Nur den unteren Rücken durchbiegen statt die Hüfte aus dem Gesäß hochzuschieben.'
+        ]
       }
     ]
   },
@@ -635,6 +800,8 @@ export const PLAN_DAYS = [
         name: 'Bulgarian Split Squat (mit Iso-Hold)',
         image: './assets/exercises/bulgarian-split-squat.png',
         tags: ['Einbeinig', 'Hüftbeuger'],
+        libraryCategories: ['posterior-hip', 'shin-splints'],
+        defaultDose: '3 × 6 Wdh. / Seite',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -647,18 +814,24 @@ export const PLAN_DAYS = [
             swapNote: 'Beide Füße am Boden, entspannteres Gleichgewicht für volle Regeneration.'
           }
         },
-        cues: [
-          'Vorderes Knie bleibt sauber über der Fußmitte ausgerichtet.',
-          'Öffnet aktiv den hinteren Hüftbeuger und baut einbeinige Laufkraft auf.',
-          'Unten kurz tief atmen, kein Schwung aus dem unteren Rücken.'
+        execution: [
+          'Hinteres Bein entspannt auf einer Bank ablegen, KB optional vor der Brust halten.',
+          'Kontrolliert absenken bis das hintere Knie knapp über dem Boden schwebt.',
+          'Vorderes Knie bleibt sauber über der Fußmitte, kraftvoll aus der vorderen Ferse hochdrücken.'
         ],
-        safetyNote: 'Erst sauber mit Körpergewicht beherrschen, bevor eine KB dazukommt.'
+        benefit: 'Öffnet den hinteren Hüftbeuger unter Last und baut enorme einbeinige Lauf- und Kick-Stabilität auf.',
+        hints: [
+          'Erst mit sauberem Körpergewicht beherrschen, bevor eine Kettlebell dazukommt.',
+          'Typischer Fehler: Zu enger Stand oder das vordere Knie fällt nach innen.'
+        ]
       },
       {
         id: 'cossack-squat',
         name: 'Kettlebell Cossack Squat',
         image: './assets/exercises/cossack-squat.png',
         tags: ['Hüftöffnung', 'Kicks'],
+        libraryCategories: ['posterior-hip', 'gym-break-budokon'],
+        defaultDose: '3 × 6–8 / Seite',
         timerSeconds: 60,
         timerType: 'rest',
         modes: {
@@ -666,18 +839,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 6 / Seite', tempo: 'halbe Tiefe falls nötig' },
           full: { dose: '2 × 5 / Seite (ohne KB)', tempo: 'Hände leicht stützen, sanft öffnen' }
         },
-        cues: [
-          'Breiter Stand, Gewicht verlagert sich komplett auf eine Ferse (Ferse bleibt unten).',
-          'Gestrecktes Bein dreht mit den Zehenspitzen aktiv nach oben.',
-          'Stärkt Adduktoren & Kniekontrolle für Trail-Läufe und Kampfsport-Kicks.'
+        execution: [
+          'Breiter Stand, Gewicht komplett auf eine Seite verlagern (Standferse bleibt am Boden).',
+          'Das gestreckte Bein dreht mit den Zehenspitzen aktiv nach oben zur Decke.',
+          'Mit aufrechter Brust flüssig zur Mitte und auf die Gegenseite wechseln.'
         ],
-        safetyNote: 'Nur so tief gehen, wie die Ferse am Boden bleibt und der Rücken aufrecht ist.'
+        benefit: 'Hüftöffnung, Adduktoren-Kraft und Kniekontrolle für hohe Kicks, Trail-Läufe und tiefes Footwork.',
+        hints: [
+          'Nur so tief gehen, wie die Ferse fest am Boden bleibt.',
+          'Typischer Fehler: Oberkörper stark nach vorn klappen oder auf den Ballen kippen.'
+        ]
       },
       {
         id: 'kb-halo-kneeling',
         name: 'Half-Kneeling Kettlebell Halo',
         image: './assets/exercises/kb-halo-kneeling.png',
         tags: ['BWS', 'Schulter'],
+        libraryCategories: ['rotators', 'lat-axilla'],
+        defaultDose: '3 × 6 / Richtung',
         timerSeconds: 45,
         timerType: 'hold',
         modes: {
@@ -685,18 +864,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 5 / Richtung', tempo: 'Rumpf bewegt sich keinen Millimeter' },
           full: { dose: '2 × 4 / Richtung (leicht)', tempo: 'ruhige Atmung, Rippen unten' }
         },
-        cues: [
-          'Halbkniend mit festem Gesäß verhindert ein Hohlkreuz.',
-          'KB kopfüber eng um Hinterkopf und Ohren führen — Kopf bleibt aufrecht.',
-          'Schmiert das Schultergelenk und löst steife Brustwirbelsäulen-Segmente.'
+        execution: [
+          'Halbkniend mit festem Gesäß, KB kopfüber vor der Brust an den Hörnern greifen.',
+          'KB eng um Ohr, Hinterkopf und anderes Ohr führen — Kopf bleibt aufrecht.',
+          'Nach der Hälfte der Wiederholungen die Richtung wechseln.'
         ],
-        safetyNote: 'Kleine Last reicht völlig; Fokus auf sauberer Kreisbahn ohne Schulterzucken.'
+        benefit: 'Athletische 360°-Schulter- & Rotatoren-Erwärmung, schmiert die Gelenkkapsel und löst eine feste Brustwirbelsäule.',
+        hints: [
+          'Eine leichte KB reicht völlig — Fokus auf ruhiger, enger Kreisbahn.',
+          'Typischer Fehler: Mit dem Kopf ausweichen oder ins Hohlkreuz fallen.'
+        ]
       },
       {
         id: 'suitcase-carry',
         name: 'Heavy Single-Arm Suitcase Carry',
         image: './assets/exercises/suitcase-carry.png',
         tags: ['Anti-Rotation', 'Griffkraft'],
+        libraryCategories: ['biceps-elbow', 'rotators', 'posterior-hip'],
+        defaultDose: '3 × 30–40 m / Seite',
         timerSeconds: 35,
         timerType: 'hold',
         modes: {
@@ -704,12 +889,16 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 25 m / Seite', tempo: 'komplett gerade Schultern' },
           full: { dose: '2 × 20 m / Seite (moderat)', tempo: 'ruhige Nasenatmung' }
         },
-        cues: [
-          'Schultern und Becken bleiben waagerecht — nicht zur Last oder weg kippen.',
-          'Rippen leicht nach unten verankern, langer Hals.',
-          'Baut spürbare Stabilität für Clinch, Schläge und späte 50-km-Kilometer auf.'
+        execution: [
+          'Eine Kettlebell seitlich wie einen Koffer greifen und aufrecht aufrichten.',
+          'Langsame kontrollierte Schritte gehen — Schultern und Becken bleiben waagerecht.',
+          'Rippen leicht nach unten verankern, Nasenatmung beibehalten.'
         ],
-        safetyNote: 'Nasenatmung beibehalten: wenn du die Luft anhalten musst, ist die KB zu schwer.'
+        benefit: 'Baut tiefe seitliche Rumpf- und Griffkraft sowie dynamische Schulter-Zentrierung für Clinch, Schläge und späte Lauf-Kilometer.',
+        hints: [
+          'Wenn du die Luft anhalten musst, ist die KB zu schwer.',
+          'Typischer Fehler: Zur Lastseite kippen oder zu hastig laufen.'
+        ]
       }
     ]
   },
@@ -719,14 +908,16 @@ export const PLAN_DAYS = [
     title: 'Mobility, Flow & Nervensystem-Reset',
     subtitle: 'Regeneration nach langem Lauf oder Sparring',
     focusTags: ['Regeneration', 'Neuro-Reset'],
-    estimatedMinutes: 15,
-    downRegNote: 'Dein aktiver Reset-Tag: macht Wirbelsäule und Hüfte geschmeidig und fährt das Nervensystem spürbar herunter.',
+    estimatedMinutes: 18,
+    downRegNote: 'Dein aktiver Reset-Tag: macht Wirbelsäule, Achsel und Hüfte geschmeidig und fährt das Nervensystem herunter.',
     exercises: [
       {
         id: 'thoracic-open-books',
         name: 'Thoracic Open Books (Seitenlage)',
         image: './assets/exercises/thoracic-open-books.png',
         tags: ['BWS', 'Außenrotation'],
+        libraryCategories: ['rotators', 'lat-axilla', 'daily-stretch'],
+        defaultDose: '2 × 8 / Seite',
         timerSeconds: 45,
         timerType: 'hold',
         modes: {
@@ -734,18 +925,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 6 / Seite', tempo: '2 Sek. offen bleiben' },
           full: { dose: '2 × 6 / Seite', tempo: 'tiefes 4/6-Ausatmen hinten' }
         },
-        cues: [
-          'Knie bleiben bei 90° fest aufeinander am Boden (gern leicht fixieren).',
-          'Der Blick folgt entspannt der oberen Hand beim Öffnen nach hinten.',
-          'Eine mobile Brustwirbelsäule schenkt deiner Außenrotation sofort mehr Spielraum.'
+        execution: [
+          'Seitenlage, Knie bei 90° fest aufeinander am Boden (gern leicht beschweren/fixieren).',
+          'Oberer Arm streicht im weiten Bogen nach hinten über den Kopf zur Gegenseite auf.',
+          'Blick folgt ruhig der Hand, tief ausatmen im geöffneten Bereich.'
         ],
-        safetyNote: 'Nur so weit öffnen, wie der Arm ohne Schulterschmerz sinken kann.'
+        benefit: 'Eine mobile Brustwirbelsäule gibt deiner Außenrotation und Achsel sofort mehr Bewegungsspielraum ohne Kraftaufwand.',
+        hints: [
+          'Nur so weit öffnen, wie beide Knie ruhig liegen bleiben.',
+          'Typischer Fehler: Das obere Knie abheben lassen (dann dreht nur die Hüfte statt die BWS).'
+        ]
       },
       {
         id: 'hip-90-90-flow',
         name: '90/90 Hip Switches (Boden-Flow)',
         image: './assets/exercises/hip-90-90-flow.png',
         tags: ['Hüft-Flow', 'Rotation'],
+        libraryCategories: ['posterior-hip', 'gym-break-budokon'],
+        defaultDose: '2 × 8 / Seite',
         timerSeconds: 45,
         timerType: 'hold',
         modes: {
@@ -753,18 +950,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 6 / Seite', tempo: 'Hände bei Bedarf leicht stützen' },
           full: { dose: '2 × 5 / Seite', tempo: 'langsam & mühelos' }
         },
-        cues: [
-          'Beide Knie im 90°-Winkel; Fersen bleiben am Boden während die Knie rüberwandern.',
-          'Brust aufrecht halten, sanft in die Innen- und Außenrotation der Hüfte arbeiten.',
-          'Wunderbarer Boden-Ausgleich für Büro, Kampfsport und Breaking-Footwork.'
+        execution: [
+          'Aufrecht sitzen, beide Beine im 90°-Winkel links abgelegt.',
+          'Fersen bleiben am Boden während die Knie kontrolliert zur Gegenseite rüberwandern.',
+          'Brust stolz halten — gern zuerst leicht die Hände hinter dem Rücken abstützen.'
         ],
-        safetyNote: 'Kein scharfer Druck im Knie — ggf. Hände hinter dem Rücken abstützen.'
+        benefit: 'Hält Hüft-Innen- und Außenrotation geschmeidig für Kampfsport, Breaking-Footwork und lockeres Laufen.',
+        hints: [
+          'Kein scharfer Druck im Knie — Winkel leicht anpassen oder abstützen.',
+          'Typischer Fehler: Rund werden und sich mit Schwung rüberwerfen.'
+        ]
       },
       {
         id: 'budokon-rolling-wave',
         name: 'Budokon Rolling Wave → Cobra',
         image: './assets/exercises/budokon-rolling-wave.png',
         tags: ['Wirbelsäule', 'Budokon'],
+        libraryCategories: ['gym-break-budokon', 'lat-axilla'],
+        defaultDose: '3 × 5 Zyklen',
         timerSeconds: 45,
         timerType: 'hold',
         modes: {
@@ -772,18 +975,24 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 5 Zyklen', tempo: 'ruhige Welle mit Nasenatmung' },
           full: { dose: '2 × 4 Zyklen', tempo: 'sanft, ohne Handgelenks-Überlast' }
         },
-        cues: [
-          'Aus dem herabschauenden Hund mit rundem Rücken nach vorn in die Cobra rollen.',
-          'Hände leicht nach außen rotieren, Schultern tief weg von den Ohren.',
-          'Mobilisiert die ganze Wirbelsäule und baut sanfte Stütz-Toleranz auf.'
+        execution: [
+          'Aus dem herabschauenden Hund auf die Zehen kommen und mit rundem Rücken wellenförmig nach vorn rollen.',
+          'In der offenen Cobra Schultern tief weg von den Ohren schieben, Hände leicht nach außen drehen.',
+          'Kinn zuerst einrollen und Welle langsam zurück in den Hund führen.'
         ],
-        safetyNote: 'In der Cobra das Becken weich sinken lassen, keinen Druck in die Lendenwirbelsäule pressen.'
+        benefit: 'Mobilisiert jeden Wirbelsäulen-Abschnitt und fördert Durchblutung in Schultern, Achseln und Handgelenken.',
+        hints: [
+          'Kein Druckgefühl in der Lendenwirbelsäule erzwingen — Gesäß leicht aktiv lassen.',
+          'Typischer Fehler: Mit steifem Rücken vorwippen statt Segment für Segment zu rollen.'
+        ]
       },
       {
         id: 'neuro-vagus-salamander',
         name: 'Vagus-Reset: Salamander & 4-8 Atmung',
         image: './assets/exercises/neuro-vagus-salamander.png',
         tags: ['Vagus', 'Nervensystem'],
+        libraryCategories: ['neuro-reset', 'daily-stretch'],
+        defaultDose: '30–60 Sek. / Seite + 2 Min. Atmung',
         timerSeconds: 120,
         timerType: 'breath',
         modes: {
@@ -791,18 +1000,24 @@ export const PLAN_DAYS = [
           medium: { dose: '45 Sek. / Seite + 2 Min. Atmung', tempo: '4 Sek. ein / 7 Sek. aus' },
           full: { dose: '60 Sek. / Seite + 3 Min. Atmung', tempo: '4 Sek. ein / 8 Sek. aus' }
         },
-        cues: [
+        execution: [
           'Zuerst nur die Augen entspannt zur Seite blicken lassen, dann Nacken leicht neigen.',
-          'Warten, bis ein spontanes Gähnen oder tiefes Seufzen einsetzt.',
-          'Danach 2 Min. ruhige verlängerte Ausatmung — schaltet in den Erholungsmodus.'
+          'Ruhig atmen bis ein spontanes Gähnen oder tiefes Seufzen einsetzt.',
+          'Danach 2 Min. mit verlängerter Ausatmung (4/6–8) abschließen.'
         ],
-        safetyNote: 'Völlig entspannt bleiben — kein Dehnen, kein Leistungsdruck.'
+        benefit: 'Fährt das autonome Nervensystem nach harten Trainingswochen spürbar in den Erholungsmodus zurück.',
+        hints: [
+          'Völlig entspannt bleiben — kein Dehnen, kein Leistungsdruck.',
+          'Typischer Fehler: Ungeduldig den Kopf zu stark kippen statt auf die Augenbewegung zu vertrauen.'
+        ]
       },
       {
         id: 'scorpion-reach-flow',
         name: 'Scorpion Reach (Hüftstrecker-Flow)',
         image: './assets/exercises/scorpion-reach-flow.png',
         tags: ['Hüftstrecker', 'Rotation'],
+        libraryCategories: ['gym-break-budokon', 'posterior-hip', 'lat-axilla'],
+        defaultDose: '3 × 5 / Seite',
         timerSeconds: 30,
         timerType: 'hold',
         modes: {
@@ -810,31 +1025,358 @@ export const PLAN_DAYS = [
           medium: { dose: '2 × 4 / Seite', tempo: 'ruhiger Atem, stabile Schulter' },
           full: { dose: '2 × 4 / Seite', tempo: 'langsam & mühelos ohne Zug' }
         },
-        cues: [
-          'Aus dem herabschauenden Hund (Downward Dog) ein Knie ruhig Richtung Brust ziehen.',
-          'Bein dann hoch und zur Gegenseite öffnen — Ferse zieht aktiv Richtung gegenüberliegendes Gesäß.',
-          'Weckt Hüftstrecker, vordere Hüfte und diagonale Kette ohne ZNS-Überlastung.'
+        execution: [
+          'Aus dem herabschauenden Hund ein Knie ruhig Richtung Brust ziehen.',
+          'Dasselbe Bein hochführen und die Hüfte weit zur Gegenseite öffnen (Ferse Richtung gegenüberliegendes Gesäß).',
+          'Oben 2 Sekunden kontrolliert halten und zurückrollen.'
         ],
-        safetyNote: 'Beide Hände schieben gleichmäßig in den Boden, kein Einknicken in der Lendenwirbelsäule.'
+        benefit: 'Weckt Hüftstrecker, vordere Hüfte und diagonale Rumpfkette — perfekt als dynamischer Begleiter zur Budokon-Brücke.',
+        hints: [
+          'Beide Hände schieben gleichmäßig fest in den Boden.',
+          'Typischer Fehler: Nur im unteren Rücken abknicken statt die Hüfte aus dem Gesäß zu öffnen.'
+        ]
       }
     ]
   }
 ];
 
-export const ALL_EXERCISES_MAP = (() => {
-  const map = new Map();
+export const EXTRA_LIBRARY_EXERCISES = [
+  // 5 Rotatoren-Alternativen (athletischer als klassische Reha)
+  {
+    id: 'club-kb-shield-cast',
+    name: 'Bottoms-Up KB 90/90 Press',
+    sourceLabel: 'Rotatoren-Alternative',
+    image: './assets/exercises/club-kb-shield-cast.svg',
+    tags: ['Außenrotation', 'Griffkraft'],
+    libraryCategories: ['rotators', 'biceps-elbow'],
+    defaultDose: '3 × 5–6 / Seite (leicht)',
+    timerSeconds: 45,
+    timerType: 'rest',
+    execution: [
+      'Leichte Kettlebell kopfüber (Bauch zeigt nach oben) im 90°-Winkel vor der Schulter balancieren.',
+      'Handgelenk komplett gerade lassen, Griffkraft fest, Schulterblatt tief nach unten verankern.',
+      'Langsam senkrecht nach oben drücken und kontrolliert zurück zur Schulter führen.'
+    ],
+    benefit: 'Aktiviert die gesamte Rotatorenmanschette reflektorisch durch Instabilität — fühlt sich sportlich an statt langweiliger Reha.',
+    hints: [
+      'Klein starten (4–8 kg): die Balance macht den Reiz, nicht das Gewicht.',
+      'Typischer Fehler: Handgelenk nach hinten abknicken oder Schulter zum Ohr ziehen.'
+    ]
+  },
+  {
+    id: 'band-pull-apart-er',
+    name: 'Band Pull-Apart (No-Money-Drill)',
+    sourceLabel: 'Rotatoren-Alternative',
+    image: './assets/exercises/band-pull-apart-er.svg',
+    tags: ['Außenrotation', 'Band'],
+    libraryCategories: ['rotators', 'daily-stretch'],
+    defaultDose: '3 × 12–15 Wdh.',
+    timerSeconds: 45,
+    timerType: 'rest',
+    execution: [
+      'Aufrecht stehen, Ellbogen locker an den Rippen im 90°-Winkel, Handflächen zeigen nach oben.',
+      'Leichtes Band greifen und beide Unterarme gleichzeitig weit nach außen aufdrehen.',
+      'Außen 2 Sek. bewusst die Schulterblätter zusammenziehen, dann langsam lösen.'
+    ],
+    benefit: 'Perfekt für zwischendurch im Büro oder vor Kampfsport: trainiert Außenrotation im Stehen ohne Matte und mit sofortigem Warm-Gefühl.',
+    hints: [
+      'Rippen bleiben unten — Bewegung kommt nur aus Schultergelenk und Schulterblatt.',
+      'Typischer Fehler: Ellbogen von den Rippen lösen und mit den Armen rudern.'
+    ]
+  },
+  {
+    id: 'wall-slide-foam-roller',
+    name: 'Wall Slides mit Foam Roller',
+    sourceLabel: 'Rotatoren-Alternative',
+    image: './assets/exercises/wall-slide-foam-roller.svg',
+    tags: ['Serratus', 'Außenrotation'],
+    libraryCategories: ['rotators', 'lat-axilla', 'daily-stretch'],
+    defaultDose: '3 × 8–10 Wdh.',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Beide Unterarme parallel gegen eine kleine Rolle an der Wand lehnen, Schultern tief.',
+      'Leichten Druck nach vorn gegen die Rolle halten (spürbar unter den Achseln).',
+      'Rolle langsam über Kopfhöhe hochschieben und kontrolliert zurückgleiten lassen.'
+    ],
+    benefit: 'Verbindet Außenrotation mit Serratus-Aktivierung direkt unter der Achsel — ideal als Vorbereitung für Überkopf & Turnen.',
+    hints: [
+      'Bauch leicht fest halten — kein Hohlkreuz beim Hochschieben.',
+      'Typischer Fehler: Ellbogen nach außen aufwandern lassen (sollen parallel bleiben).'
+    ]
+  },
+  {
+    id: 'sleeper-stretch-pails',
+    name: 'Sanfter Sleeper-Stretch (Innenrotation)',
+    sourceLabel: 'Rotatoren-Alternative',
+    image: './assets/exercises/sleeper-stretch-pails.svg',
+    tags: ['Innenrotation', 'Schulterkapsel'],
+    libraryCategories: ['rotators'],
+    defaultDose: '2 × 45 Sek. / Seite',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Seitenlage, unterer Arm 90° vorn gebeugt (Ellbogen etwas tiefer als Schulterhöhe).',
+      'Mit der oberen Hand den unteren Unterarm sehr sanft Richtung Matte drücken (2–3/10 Zug).',
+      'Optional 5 Sek. leicht gegen die obere Hand drücken, dann ausatmend minimal weiter sinken.'
+    ],
+    benefit: 'Schafft Raum in der hinteren Schulterkapsel — gleicht die Balance zwischen Innen- und Außenrotation aus.',
+    hints: [
+      'Niemals bei stechendem Schmerz vorn in der Schulter erzwingen.',
+      'Typischer Fehler: Zu weit nach vorn auf die Schulter rollen oder mit Gewalt drücken.'
+    ]
+  },
+  {
+    id: 'seated-kb-ext-rot',
+    name: 'Knie-gestützte Außenrotation (Poliquin)',
+    sourceLabel: 'Rotatoren-Alternative',
+    image: './assets/exercises/seated-kb-ext-rot.svg',
+    tags: ['Außenrotation', 'Präzision'],
+    libraryCategories: ['rotators', 'biceps-elbow'],
+    defaultDose: '3 × 10–12 / Seite',
+    timerSeconds: 60,
+    timerType: 'rest',
+    execution: [
+      'Aufrecht auf Bank sitzen, ein Fuß erhöht auf der Bank, Ellbogen derselben Seite auf das Knie stützen.',
+      'Kleine Hantel kontrolliert nach vorn-unten ablassen (3 Sek. Exzentrik).',
+      'Unterarm ruhig bis in die Senkrechte nach oben drehen ohne Schulterhochziehen.'
+    ],
+    benefit: 'Deutlich angenehmer als Seitenlage am Boden und erlaubt super sauberes, messbares Steigern der Außenrotation.',
+    hints: [
+      'Kleine Schritte wählen (1–3 kg reichen anfangs völlig).',
+      'Typischer Fehler: Den Ellbogen nach außen vom Knie wegrutschen lassen.'
+    ]
+  },
+
+  // 3 Lat- & Achsel-Durchblutungs-Übungen
+  {
+    id: 'lat-prayer-stretch',
+    name: 'Kniender Lat- & Achsel-Stretch',
+    sourceLabel: 'Lat & Achsel',
+    image: './assets/exercises/lat-prayer-stretch.svg',
+    tags: ['Latissimus', 'Achsel'],
+    libraryCategories: ['lat-axilla', 'rotators'],
+    defaultDose: '2–3 × 45 Sek.',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Vor einer niedrigen Bank knien, Ellbogen schulterbreit ablegen, Daumen zeigen nach oben.',
+      'Gesäß weit nach hinten zu den Fersen schieben, Brustkorb weich zwischen die Arme sinken lassen.',
+      'Bei jedem Ausatmen Hände leicht Richtung Nacken beugen — intensiver Zug unter der Achsel.'
+    ],
+    benefit: 'Öffnet den festen Latissimus & Teres major direkt unter der Achsel — bringt spürbar Luft für Außenrotation und Überkopf-Bewegungen.',
+    hints: [
+      'Außenrotation beibehalten (Ellbogen bleiben eher eng, Daumen hoch).',
+      'Typischer Fehler: Lendenwirbelsäule durchhängen lassen statt sanft aus der Achsel zu öffnen.'
+    ]
+  },
+  {
+    id: 'lat-ball-release-sweep',
+    name: 'Lat-/Achsel-Release mit Arm-Sweep',
+    sourceLabel: 'Lat & Achsel',
+    image: './assets/exercises/lat-ball-release-sweep.svg',
+    tags: ['Durchblutung', 'Achsel'],
+    libraryCategories: ['lat-axilla', 'biceps-elbow'],
+    defaultDose: '60–90 Sek. / Seite',
+    timerSeconds: 60,
+    timerType: 'hold',
+    execution: [
+      'Seitenlage: kleine Rolle oder Massageball direkt an der seitlichen Schulterblattkante unterhalb der Achsel platzieren.',
+      'Auf dem empfindlichen, festen Punkt ruhig liegen und 2–3 tiefe Atemzüge nehmen.',
+      'Dann den unteren Arm langsam vor und zurück über den Kopf schwingen — aktive Durchblutung!'
+    ],
+    benefit: 'Fördert gezielt die Durchblutung in dem steifen, oft verkaterten Bereich unter den Achseln (Lat, Teres major, Subscapularis).',
+    hints: [
+      'Maximal 5–6/10 Druckgefühl — bei Taubheit oder Pulsieren in den Fingern sofort Position wechseln.',
+      'Typischer Fehler: Wild hin- und herrollen statt den Punkt mit ruhiger Atmung und Armbewegung zu lösen.'
+    ]
+  },
+  {
+    id: 'scapula-pushup-serratus',
+    name: 'Serratus / Scapula Push-Ups',
+    sourceLabel: 'Lat & Achsel',
+    image: './assets/exercises/scapula-pushup-serratus.svg',
+    tags: ['Serratus', 'Schulterblatt'],
+    libraryCategories: ['lat-axilla', 'gym-break-budokon', 'rotators'],
+    defaultDose: '3 × 10–12 Wdh.',
+    timerSeconds: 45,
+    timerType: 'rest',
+    execution: [
+      'Im Vierfüßlerstand oder in der Plank die Arme komplett gestreckt halten.',
+      'Ohne die Ellbogen zu beugen sinkt die Brust sanft zwischen die Schulterblätter.',
+      'Dann den oberen Rücken kraftvoll auseinander- und hochdrücken, 1 Sek. oben halten.'
+    ],
+    benefit: 'Aktiviert und durchblutet den Serratus direkt unter der Achsel — entscheidend für saubere Stütz-Kraft im Kampfsport & Turnen.',
+    hints: [
+      'Für leichteren Einstieg erst im Vierfüßlerstand starten, später in die Plank.',
+      'Typischer Fehler: Ellbogen leicht anwinkeln oder die Lendenwirbelsäule durchhängen lassen.'
+    ]
+  },
+
+  // 3 Alltags- & Büro-Stretches (ohne Equipment)
+  {
+    id: 'doorway-pec-lat-stretch',
+    name: 'Türrahmen-Öffner (Brust & Achsel)',
+    sourceLabel: 'Alltag / Büro',
+    image: './assets/exercises/doorway-pec-lat-stretch.svg',
+    tags: ['Alltag', 'Bizepssehne'],
+    libraryCategories: ['daily-stretch', 'biceps-elbow', 'lat-axilla', 'rotators'],
+    defaultDose: '45 Sek. / Seite (2× täglich)',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Unterarm im 90°-Winkel seitlich an den Türrahmen legen (Höhe variieren: Mitte oder leicht höher).',
+      'Mit dem körperfernen Fuß einen kleinen Schritt nach vorn machen bis Brust & Achsel sanft öffnen.',
+      'Schulterblatt locker tief lassen und 6 lange Atemzüge nehmen.'
+    ],
+    benefit: 'Schnellster Büro-Reset gegen Rundrücken, vordere Schulterspannung und steife Bizepssehne.',
+    hints: [
+      'Nur ein sanfter 3–4/10 Zug — kein taubes Gefühl in der Hand auslösen.',
+      'Typischer Fehler: Schulter nach vorn-oben schieben und das Kinn vorstrecken.'
+    ]
+  },
+  {
+    id: 'standing-couch-hip-opener',
+    name: 'Stehender Büro-Hüftbeuger- & Seit-Stretch',
+    sourceLabel: 'Alltag / Büro',
+    image: './assets/exercises/standing-couch-hip-opener.svg',
+    tags: ['Alltag', 'Hüftbeuger'],
+    libraryCategories: ['daily-stretch', 'posterior-hip', 'lat-axilla'],
+    defaultDose: '30–45 Sek. / Seite',
+    timerSeconds: 40,
+    timerType: 'hold',
+    execution: [
+      'Direkt neben dem Schreibtisch einen Ausfallschritt einnehmen (hintere Ferse leicht angehoben).',
+      'Hinteres Gesäß fest anspannen (Becken leicht nach hinten kippen) bis die Leiste öffnet.',
+      'Arm derselben Seite lang nach oben ziehen und sanft zur Gegenseite neigen.'
+    ],
+    benefit: 'Öffnet in 60 Sekunden gleichzeitig verkürzte Büro-Hüftbeuger und die feste Achsel/Lat-Seite — komplett ohne Boden.',
+    hints: [
+      'Perfekt nach jeweils 60–90 Min. Laptop-Arbeit.',
+      'Typischer Fehler: Ohne Gesäßspannung ins Hohlkreuz fallen.'
+    ]
+  },
+  {
+    id: 'desk-hamstring-nerve-glide',
+    name: 'Schreibtisch-Kante: Hintere Kette & Wippen',
+    sourceLabel: 'Alltag / Büro',
+    image: './assets/exercises/desk-hamstring-nerve-glide.svg',
+    tags: ['Alltag', 'Hamstrings'],
+    libraryCategories: ['daily-stretch', 'posterior-hip', 'shin-splints', 'neuro-reset'],
+    defaultDose: '10× Wippen / Seite',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Eine Ferse mit leicht weichem Knie auf einen Stuhl oder eine niedrige Kante legen.',
+      'Mit langem geradem Rücken minimal aus der Hüfte nach vorn neigen.',
+      'Fußspitze 10× sanft anziehen und wieder entspannen — bringt sofort Fluss in Wade und Hamstring.'
+    ],
+    benefit: 'Weckt Durchblutung in der hinteren Beinkette zwischendurch im Alltag, ohne die empfindlichen Nerven aggressiv zu dehnen.',
+    hints: [
+      'Wenn es zu stark zieht, Knie etwas mehr beugen.',
+      'Typischer Fehler: Den oberen Rücken rund machen um mit den Händen zum Fuß zu kommen.'
+    ]
+  },
+
+  // 1 Shin-Splints- & Sprunggelenk-Übung
+  {
+    id: 'bent-knee-wall-calf-stretch',
+    name: 'Knee-to-Wall Sprunggelenk-Mobilisation',
+    sourceLabel: 'Shin Splints',
+    image: './assets/exercises/bent-knee-wall-calf-stretch.svg',
+    tags: ['Sprunggelenk', 'Soleus'],
+    libraryCategories: ['shin-splints', 'daily-stretch'],
+    defaultDose: '10× sanft / Seite',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Im kurzen Ausfallschritt vor einer Wand stehen, Hände locker abstützen.',
+      'Vorderes Knie gerade nach vorn über die 2. Zehe Richtung Wand schieben.',
+      'Vordere Ferse bleibt dabei zu 100 % fest am Boden — 2 Sek. vorn halten und zurück.'
+    ],
+    benefit: 'Entlastet Schienbein, Achillessehne und Knie beim Laufen und macht tiefe Kniebeugen/Cossack Squats deutlich leichter.',
+    hints: [
+      'Auch super vor einem Lauf oder barfuß im Flur.',
+      'Typischer Fehler: Ferse abheben oder das Knie nach innen wegkippen lassen.'
+    ]
+  }
+];
+
+export const ALL_LIBRARY_EXERCISES = (() => {
+  const list = [];
+  const seen = new Set();
+
   for (const day of PLAN_DAYS) {
     for (const ex of day.exercises) {
-      map.set(ex.id, { ...ex, dayId: day.id, dayNumber: day.dayNumber, dayTitle: day.title });
+      if (seen.has(ex.id)) continue;
+      seen.add(ex.id);
+      list.push({
+        ...ex,
+        dayId: day.id,
+        dayNumber: day.dayNumber,
+        dayTitle: day.title,
+        sourceLabel: `Tag ${day.dayNumber}`
+      });
     }
   }
-  for (const ex of NEURO_RESET_EXERCISES) {
-    if (!map.has(ex.id)) {
-      map.set(ex.id, { ...ex, dayId: 'neuro-reset', dayNumber: 0, dayTitle: 'Neuro-Reset' });
-    }
+
+  for (const nr of NEURO_RESET_EXERCISES) {
+    if (seen.has(nr.id)) continue;
+    seen.add(nr.id);
+    list.push({
+      ...nr,
+      dayId: 'neuro-reset',
+      dayNumber: 0,
+      dayTitle: 'Neuro-Reset',
+      sourceLabel: 'Neuro-Reset'
+    });
+  }
+
+  for (const extra of EXTRA_LIBRARY_EXERCISES) {
+    if (seen.has(extra.id)) continue;
+    seen.add(extra.id);
+    list.push({
+      ...extra,
+      dayId: 'library',
+      dayNumber: 0,
+      dayTitle: extra.sourceLabel
+    });
+  }
+
+  return list;
+})();
+
+export const ALL_EXERCISES_MAP = (() => {
+  const map = new Map();
+  for (const ex of ALL_LIBRARY_EXERCISES) {
+    map.set(ex.id, ex);
   }
   return map;
 })();
+
+export function filterLibraryExercises({ category = 'all', query = '' } = {}) {
+  const normCat = category || 'all';
+  const normQuery = String(query || '').trim().toLowerCase();
+
+  return ALL_LIBRARY_EXERCISES.filter((ex) => {
+    if (normCat !== 'all') {
+      const cats = ex.libraryCategories || [];
+      if (!cats.includes(normCat)) return false;
+    }
+    if (!normQuery) return true;
+    const haystack = [
+      ex.name,
+      ex.sourceLabel,
+      ex.benefit,
+      ...(ex.tags || []),
+      ...(ex.execution || []),
+      ...(ex.hints || [])
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normQuery);
+  });
+}
 
 export function resolveExerciseForReadiness(exercise, readinessKey = 'fresh') {
   const validKey = ['fresh', 'medium', 'full'].includes(readinessKey) ? readinessKey : 'fresh';
@@ -850,8 +1392,9 @@ export function resolveExerciseForReadiness(exercise, readinessKey = 'fresh') {
     readiness: validKey,
     image: mode.swapImage || exercise.image,
     tags: exercise.tags || [],
-    cues: exercise.cues || [],
-    safetyNote: exercise.safetyNote || '',
+    execution: exercise.execution || [],
+    benefit: exercise.benefit || '',
+    hints: exercise.hints || [],
     timerSeconds: exercise.timerSeconds || 30,
     timerType: exercise.timerType || 'hold'
   };

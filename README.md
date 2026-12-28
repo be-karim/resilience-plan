@@ -1,13 +1,14 @@
 # Resilience Plan
 
-Mobile-First Web-App (PWA) für den persönlichen Wochenplan: Kraft, Sehnen-Aufbau, 50-km-Laufvorbereitung, Kampfsport-Ausgleich, Turnen- & Breaking-Grundlagen sowie Nervensystem-Reset (Nerve Glides & Vagus-Atmung).
+Mobile-First Web-App (PWA) mit persönlichem Wochenplan & Übungs-Bibliothek: Kraft, Sehnen-Aufbau, 50-km-Laufvorbereitung (inkl. Shin-Splints-Schutz), Kampfsport-Ausgleich, Turnen- & Breaking-Grundlagen, Lat-/Achsel-Durchblutung, Alltags-Stretches sowie Nervensystem-Reset.
 
 ## Funktionen
-- **10-Sek.-Nervensystem-Ampel** (`Frisch` / `Mittel` / `Nervensystem voll`) mit automatischer Satz-Anpassung und Übungs-Tausch bei hoher Belastung.
-- **7-Tage-Rotation** (4–5 Übungen pro Tag, inkl. Budokon Bridge Side-Kickthrough, Side Kickthrough, Crab Reach, Scorpion Reach, Hüftbeuger/-strecker, Außenrotation, Turnen & Breaking Prep).
-- **Animal-Flow Warm-up** (4 abhakbare Schritte) & **Neuro-Reset / Nerve Glides** (Ischias-Slider, Medianus-Slider, Vagus-Salamander).
-- **33 einheitliche Übungs-Illustrationen** offline verfügbar (mit Großansicht per Tipp).
-- **Hold- & 4/6-Atem-Timer** direkt aus jeder Übungskarte startbar.
+- **Schnelle 3-Tab-Navigation:** `Heute`, `Bibliothek` und `Verlauf` + Schnell-Sprung-Leiste (`Warm-up`, `Neuro-Reset`, `Übungen`, `Bibliothek →`).
+- **Übungs-Bibliothek (45 Übungen):** Sofort-Suche und 8 Vorbeugungs-Filter (*Shin Splints & 50 km*, *Bizepssehne & Ellbogen*, *Außen- & Innenrotation*, *Lat & Achsel*, *Hintere Kette & Hüfte*, *Turnen, Breaking & Budokon*, *Alltag & Büro*, *Nervensystem & Glides*).
+- **3-teilige Struktur je Karte:** `Ausführung`, `Wofür es gut ist` und `Hinweise & typische Fehler`.
+- **10-Sek.-Nervensystem-Ampel** (`Frisch` / `Mittel` / `Nervensystem voll`) mit automatischer Satz-Anpassung und Übungs-Tausch (inkl. passender Bilder).
+- **45 einheitliche Übungs-Illustrationen** offline verfügbar (mit Großansicht per Tipp).
+- **Hold- & 4/6-Atem-Timer** direkt aus jeder Karte startbar.
 - **Lokale Speicherung** (`localStorage`) über einen gekapselten Speicher-Adapter inkl. JSON-Export/Import (vorbereitet für späteren Cloud-Sync).
 - **Ruhiger Light- & Dark-Modus**, installierbar auf dem Handy (PWA).
 
