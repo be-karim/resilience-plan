@@ -1,0 +1,19 @@
+{
+  "name": "Resilience Plan",
+  "short_name": "Resilience",
+  "description": "Mobile-First Wochenplan für Kraft, Sehnen, 50-km-Lauf, Kampfsport, Turnen, Breaking und Nervensystem-Reset.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F4EF",
+  "theme_color": "#1F6E62",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
