@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resilience-plan-v2';
+const CACHE_NAME = 'resilience-plan-v3';
 
 const APP_SHELL = [
   './',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './js/components/timer.js',
   './js/components/progress.js',
   './js/components/library.js',
+  './js/components/reset.js',
   './assets/icon.svg'
 ];
 

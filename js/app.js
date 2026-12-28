@@ -1,6 +1,4 @@
 import {
-  DAY_TAGS,
-  NEURO_RESET_EXERCISES,
   PLAN_DAYS,
   READINESS_LEVELS,
   WARMUP_BLOCK,
@@ -11,16 +9,42 @@ import { createLocalAdapter } from './storage/localAdapter.js';
 import { createTimerController } from './components/timer.js';
 import { formatDateTimeDE, renderProgressPanel } from './components/progress.js';
 import { buildThreePartDetail, renderLibraryView } from './components/library.js';
+import { renderResetView } from './components/reset.js';
+
+const TAB_HASH = {
+  today: '#heute',
+  reset: '#reset',
+  library: '#bibliothek',
+  progress: '#verlauf'
+};
+
+const HASH_TAB = {
+  '#heute': 'today',
+  '#reset': 'reset',
+  '#bibliothek': 'library',
+  '#verlauf': 'progress'
+};
+
+const TAB_TITLES = {
+  today: 'Heute',
+  reset: 'Nervensystem & Reset',
+  library: 'Bibliothek',
+  progress: 'Verlauf'
+};
 
 const adapter = createLocalAdapter();
 const loadResult = adapter.loadState();
 let state = loadResult.state;
-let activeTab = 'today'; // 'today' | 'library' | 'progress'
+let activeTab = HASH_TAB[window.location.hash] || 'today';
 let warmupOpen = false;
-let neuroOpen = false;
 let storageNotice = loadResult.warning || '';
 let toastTimer = null;
+let modalHistoryDepth = 0;
 
+// Progressive-Disclosure-Zustände (bleiben während der Sitzung erhalten)
+const openGuideIds = new Set();
+const openLogIds = new Set();
+const openNeuroIds = new Set();
 const libraryState = {
   category: 'all',
   query: '',
@@ -73,7 +97,7 @@ function showToast(message, isError = false) {
   if (toastTimer) window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     toast.hidden = true;
-  }, 3600);
+  }, 3000);
 }
 
 function applyTheme(theme) {
@@ -91,7 +115,14 @@ function applyTheme(theme) {
     const isDark = root.dataset.theme === 'dark';
     btn.setAttribute('aria-label', isDark ? 'Hellen Modus aktivieren' : 'Dunklen Modus aktivieren');
     btn.setAttribute('aria-pressed', String(isDark));
-    btn.textContent = isDark ? 'Hell' : 'Dunkel';
+    const label = btn.querySelector('[data-theme-label]');
+    if (label) label.textContent = isDark ? 'Hell' : 'Dunkel';
+    const icon = btn.querySelector('[data-theme-icon]');
+    if (icon) {
+      icon.innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+        : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+    }
   }
 }
 
@@ -107,8 +138,42 @@ function renderBanner() {
   banner.textContent = storageNotice;
 }
 
+// Native History Integration für Modals (Zurück-Geste schließt zuerst Lightbox / Timer)
+function pushModalHistory(modalName) {
+  try {
+    window.history.pushState({ tab: activeTab, modal: modalName }, '', TAB_HASH[activeTab]);
+    modalHistoryDepth += 1;
+  } catch {
+    // Optional in restriktiven Umgebungen
+  }
+}
+
+function popModalHistoryIfActive() {
+  if (modalHistoryDepth > 0) {
+    modalHistoryDepth -= 1;
+    try {
+      window.history.back();
+    } catch {
+      // Ignore
+    }
+  }
+}
+
 const timerModal = document.getElementById('timer-modal');
-const timer = createTimerController({ modalEl: timerModal });
+const timer = createTimerController({
+  modalEl: timerModal,
+  onClose: () => {
+    // Nur History zurückrollen, wenn per Button/Escape geschlossen wurde (nicht durch popstate)
+    if (!handlingPopState) popModalHistoryIfActive();
+  }
+});
+
+let handlingPopState = false;
+
+function openTimer(opts) {
+  pushModalHistory('timer');
+  timer.open(opts);
+}
 
 const lightboxModal = document.getElementById('lightbox-modal');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -116,6 +181,7 @@ const lightboxCaption = document.getElementById('lightbox-caption');
 const lightboxClose = document.getElementById('lightbox-close');
 
 function openLightbox(src, caption) {
+  pushModalHistory('lightbox');
   lightboxImg.src = src;
   lightboxImg.alt = caption;
   lightboxCaption.textContent = caption;
@@ -124,13 +190,15 @@ function openLightbox(src, caption) {
   lightboxClose.focus();
 }
 
-function closeLightbox() {
+function closeLightbox({ fromPopState = false } = {}) {
+  if (lightboxModal.hidden) return;
   lightboxModal.hidden = true;
   lightboxImg.removeAttribute('src');
   document.body.classList.remove('modal-open');
+  if (!fromPopState) popModalHistoryIfActive();
 }
 
-lightboxClose.addEventListener('click', closeLightbox);
+lightboxClose.addEventListener('click', () => closeLightbox());
 lightboxModal.addEventListener('click', (e) => {
   if (e.target === lightboxModal) closeLightbox();
 });
@@ -138,8 +206,31 @@ lightboxModal.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!lightboxModal.hidden) closeLightbox();
-    if (timer.isOpen()) timer.close();
+    else if (timer.isOpen()) timer.close();
   }
+});
+
+window.addEventListener('popstate', (event) => {
+  handlingPopState = true;
+  if (!lightboxModal.hidden) {
+    modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+    closeLightbox({ fromPopState: true });
+    handlingPopState = false;
+    return;
+  }
+  if (timer.isOpen()) {
+    modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+    timer.close();
+    handlingPopState = false;
+    return;
+  }
+  const nextTab = event.state?.tab || HASH_TAB[window.location.hash] || 'today';
+  if (nextTab !== activeTab) {
+    activeTab = nextTab;
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  handlingPopState = false;
 });
 
 function formatTodayHeader() {
@@ -176,10 +267,7 @@ function saveExerciseLog(exId, patch) {
   const dateKey = todayKey();
   if (!state.logs[dateKey]) state.logs[dateKey] = {};
   const prev = getExerciseLog(exId, dateKey);
-  const next = {
-    ...prev,
-    ...patch
-  };
+  const next = { ...prev, ...patch };
   if (patch.done === true) {
     next.completedAt = new Date().toISOString();
     const readiness = ensureTodayCheckIn().readiness;
@@ -211,112 +299,105 @@ function getLatestEntryDisplay(exId) {
   return list[0];
 }
 
-function switchTab(nextTab) {
+function switchTab(nextTab, { pushHistory = true } = {}) {
+  if (!TAB_HASH[nextTab]) return;
+  if (pushHistory && nextTab !== activeTab) {
+    try {
+      window.history.pushState({ tab: nextTab }, '', TAB_HASH[nextTab]);
+    } catch {
+      window.location.hash = TAB_HASH[nextTab];
+    }
+  }
   activeTab = nextTab;
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectDayByOffset(delta) {
+  const idx = PLAN_DAYS.findIndex((d) => d.id === state.selectedDayId);
+  const cur = idx >= 0 ? idx : 0;
+  const nextIdx = cur + delta;
+  if (nextIdx < 0 || nextIdx >= PLAN_DAYS.length) return;
+  const target = PLAN_DAYS[nextIdx];
+  state.selectedDayId = target.id;
+  persistState();
+  render();
+  showToast(`Tag ${target.dayNumber}: ${target.title}`);
+}
+
+// Wisch-Geste (Swipe links/rechts) auf „Heute“ für nativen Tag-Wechsel
+function attachDaySwipe(targetEl) {
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  targetEl.addEventListener(
+    'touchstart',
+    (e) => {
+      if (activeTab !== 'today' || e.touches.length !== 1) return;
+      const t = e.target;
+      if (t.closest('.day-strip-wrap, .category-strip-wrap, input, textarea, button, summary, details')) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    },
+    { passive: true }
+  );
+
+  targetEl.addEventListener(
+    'touchend',
+    (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (dx < 0) selectDayByOffset(1);
+        else selectDayByOffset(-1);
+      }
+    },
+    { passive: true }
+  );
 }
 
 function renderTodayView(container) {
   container.textContent = '';
   const checkIn = ensureTodayCheckIn();
   const readiness = checkIn.readiness || 'fresh';
+  const lvlMeta = READINESS_LEVELS.find((l) => l.key === readiness) || READINESS_LEVELS[0];
   const currentDay = PLAN_DAYS.find((d) => d.id === state.selectedDayId) || PLAN_DAYS[0];
 
-  // 1. 10-Sek.-Nervensystem-Ampel
-  const ampelCard = el('section', 'panel-card ampel-section');
-  const ampelHead = el('div', 'panel-head');
-  ampelHead.appendChild(el('h2', 'section-title', 'Nervensystem-Check (10 Sek.)'));
-  ampelHead.appendChild(el('span', 'section-eyebrow', 'Passt heute automatisch an'));
-  ampelCard.appendChild(ampelHead);
+  // 1. Schlanke 1-Zeilen-Status-Leiste (Tagesform wird im eigenen Reset-Tab gepflegt)
+  const modeBar = el('button', `mode-pill-bar mode-${lvlMeta.color}`);
+  modeBar.type = 'button';
+  modeBar.setAttribute('aria-label', 'Nervensystem-Modus im Reset-Bereich anpassen');
+  const modeLeft = el('span', 'mode-pill-left');
+  modeLeft.appendChild(el('span', `mode-dot mode-dot-${lvlMeta.color}`));
+  modeLeft.appendChild(
+    el(
+      'span',
+      'mode-pill-text',
+      readiness === 'full'
+        ? 'Reset-Modus · leicht angepasst'
+        : readiness === 'medium'
+          ? 'Modus: Mittel · kontrolliert'
+          : 'Modus: Frisch · voller Plan'
+    )
+  );
+  modeBar.appendChild(modeLeft);
+  modeBar.appendChild(el('span', 'mode-pill-action', 'Reset →'));
+  modeBar.addEventListener('click', () => switchTab('reset'));
+  container.appendChild(modeBar);
 
-  const ampelGrid = el('div', 'ampel-grid');
-  for (const lvl of READINESS_LEVELS) {
-    const btn = el('button', `ampel-btn ampel-btn-${lvl.color}`);
-    btn.type = 'button';
-    const isActive = readiness === lvl.key;
-    btn.setAttribute('aria-pressed', String(isActive));
-    if (isActive) btn.classList.add('is-active');
-    btn.appendChild(el('span', 'ampel-btn-title', lvl.label));
-    btn.appendChild(el('span', 'ampel-btn-sub', lvl.sublabel));
-    btn.addEventListener('click', () => {
-      const ci = ensureTodayCheckIn();
-      ci.readiness = lvl.key;
-      ci.updatedAt = new Date().toISOString();
-      if (lvl.key === 'full') {
-        neuroOpen = true;
-      }
-      persistState();
-      render();
-      showToast(
-        lvl.key === 'full'
-          ? 'Reset-Modus aktiv — Übungen angepasst & Neuro-Reset geöffnet.'
-          : `Modus gesetzt: ${lvl.label}`
-      );
-    });
-    ampelGrid.appendChild(btn);
-  }
-  ampelCard.appendChild(ampelGrid);
-
-  const activeLvl = READINESS_LEVELS.find((l) => l.key === readiness) || READINESS_LEVELS[0];
-  ampelCard.appendChild(el('p', 'ampel-hint', activeLvl.description));
-
-  // Reset-Banner bei "Nervensystem voll"
-  if (readiness === 'full') {
-    const resetBanner = el('div', 'reset-banner');
-    const textWrap = el('div', 'reset-banner-text');
-    textWrap.appendChild(el('strong', '', 'Heute zuerst runterfahren'));
-    textWrap.appendChild(
-      el(
-        'span',
-        '',
-        'Kein Maximal-Grind heute. Starte mit 2 Min. 4/6-Atmung und den sanften Nerve Glides unten.'
-      )
-    );
-    const breathBtn = el('button', 'btn btn-primary btn-sm', '2-Min. Atem-Timer');
-    breathBtn.type = 'button';
-    breathBtn.addEventListener('click', () => {
-      timer.open({
-        title: 'Nervensystem-Reset (4/6 Atmung)',
-        seconds: 120,
-        timerType: 'breath',
-        autostart: true
-      });
-    });
-    resetBanner.appendChild(textWrap);
-    resetBanner.appendChild(breathBtn);
-    ampelCard.appendChild(resetBanner);
-  }
-
-  // Tages-Tags
-  const tagHeader = el('div', 'sublabel-row');
-  tagHeader.appendChild(el('span', 'mini-heading', 'Was steht heute noch an?'));
-  ampelCard.appendChild(tagHeader);
-
-  const tagsRow = el('div', 'tag-picker');
-  for (const tag of DAY_TAGS) {
-    const active = checkIn.tags.includes(tag);
-    const tagBtn = el('button', `tag-chip${active ? ' is-selected' : ''}`, tag);
-    tagBtn.type = 'button';
-    tagBtn.setAttribute('aria-pressed', String(active));
-    tagBtn.addEventListener('click', () => {
-      const ci = ensureTodayCheckIn();
-      const idx = ci.tags.indexOf(tag);
-      if (idx >= 0) ci.tags.splice(idx, 1);
-      else ci.tags.push(tag);
-      ci.updatedAt = new Date().toISOString();
-      persistState();
-      render();
-    });
-    tagsRow.appendChild(tagBtn);
-  }
-  ampelCard.appendChild(tagsRow);
-  container.appendChild(ampelCard);
-
-  // 2. 7-Tage-Wechsler
+  // 2. 7-Tage-Wechsler mit scroll-snap
   const dayNavWrap = el('div', 'day-strip-wrap');
   dayNavWrap.setAttribute('aria-label', 'Wochenrotation Tag 1 bis 7');
   const dayStrip = el('div', 'day-strip');
+  let activePillEl = null;
+
   for (const day of PLAN_DAYS) {
     const doneCount = countDoneForDay(day);
     const isCurrent = day.id === currentDay.id;
@@ -330,53 +411,19 @@ function renderTodayView(container) {
       persistState();
       render();
     });
+    if (isCurrent) activePillEl = pill;
     dayStrip.appendChild(pill);
   }
   dayNavWrap.appendChild(dayStrip);
   container.appendChild(dayNavWrap);
 
-  // 2b. Schnell-Sprung-Leiste
-  const quickBar = el('nav', 'quick-jump-bar');
-  quickBar.setAttribute('aria-label', 'Schnell-Navigation');
+  if (activePillEl) {
+    window.requestAnimationFrame(() => {
+      activePillEl.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+    });
+  }
 
-  const mkJump = (label, handler, isLinkStyle = false) => {
-    const b = el('button', `quick-jump-btn${isLinkStyle ? ' is-accent' : ''}`, label);
-    b.type = 'button';
-    b.addEventListener('click', handler);
-    return b;
-  };
-
-  quickBar.appendChild(
-    mkJump('Warm-up', () => {
-      warmupOpen = true;
-      render();
-      document.getElementById('sec-warmup')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    })
-  );
-  quickBar.appendChild(
-    mkJump('Neuro-Reset', () => {
-      neuroOpen = true;
-      render();
-      document.getElementById('sec-neuro')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    })
-  );
-  quickBar.appendChild(
-    mkJump('Übungen', () => {
-      document.getElementById('sec-exercises')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    })
-  );
-  quickBar.appendChild(
-    mkJump(
-      'Bibliothek →',
-      () => {
-        switchTab('library');
-      },
-      true
-    )
-  );
-  container.appendChild(quickBar);
-
-  // 3. Aktiver Tag Kopf
+  // 3. Kompakter Tages-Kopf
   const dayHero = el('section', 'day-hero');
   const heroTop = el('div', 'day-hero-top');
   heroTop.appendChild(el('span', 'section-eyebrow', `Tag ${currentDay.dayNumber} · ca. ${currentDay.estimatedMinutes} Min.`));
@@ -386,10 +433,9 @@ function renderTodayView(container) {
   dayHero.appendChild(el('p', 'day-subtitle', currentDay.downRegNote));
   container.appendChild(dayHero);
 
-  // 4. Einklappbare Kurz-Module: Warm-up & Neuro-Reset
+  // 4. Schlankes Animal-Flow Warm-up (einklappbar)
   const warmupDoneCount = checkIn.warmupDone.length;
   const wuAcc = el('details', 'module-accordion');
-  wuAcc.id = 'sec-warmup';
   wuAcc.open = warmupOpen;
   wuAcc.addEventListener('toggle', () => {
     warmupOpen = wuAcc.open;
@@ -428,102 +474,14 @@ function renderTodayView(container) {
   wuAcc.appendChild(wuBody);
   container.appendChild(wuAcc);
 
-  // Neuro-Reset Modul
-  const neuroDoneCount = checkIn.neuroDone.length;
-  const nrAcc = el('details', 'module-accordion module-neuro');
-  nrAcc.id = 'sec-neuro';
-  nrAcc.open = neuroOpen;
-  nrAcc.addEventListener('toggle', () => {
-    neuroOpen = nrAcc.open;
-  });
-  const nrSum = el('summary', 'module-summary');
-  const nrTitleWrap = el('div', 'module-sum-left');
-  nrTitleWrap.appendChild(el('span', 'module-title', 'Neuro-Reset & Nerve Glides (3 Min.)'));
-  nrTitleWrap.appendChild(el('span', 'module-sub', 'Ischias, Ellbogen/Arm & Vagus-Salamander'));
-  nrSum.appendChild(nrTitleWrap);
-  nrSum.appendChild(el('span', 'module-count', `${neuroDoneCount}/${NEURO_RESET_EXERCISES.length}`));
-  nrAcc.appendChild(nrSum);
-
-  const nrBody = el('div', 'module-body');
-  nrBody.appendChild(
-    el(
-      'p',
-      'tip-box tip-box-neuro',
-      'Neuronale Mobilisationen gleiten sanft (Intensität 2–3/10) und lösen Schutzspannung im Nervensystem. Niemals in Kribbeln oder Taubheit ziehen!'
-    )
-  );
-  const nrGrid = el('div', 'neuro-list');
-  for (const nr of NEURO_RESET_EXERCISES) {
-    const done = checkIn.neuroDone.includes(nr.id);
-    const card = el('article', `neuro-card${done ? ' is-done' : ''}`);
-    const mediaBtn = el('button', 'neuro-img-btn');
-    mediaBtn.type = 'button';
-    mediaBtn.setAttribute('aria-label', `${nr.name} groß anzeigen`);
-    const img = document.createElement('img');
-    img.src = nr.image;
-    img.alt = nr.name;
-    img.loading = 'lazy';
-    mediaBtn.appendChild(img);
-    mediaBtn.addEventListener('click', () => openLightbox(nr.image, `${nr.name} — ${nr.dose}`));
-
-    const info = el('div', 'neuro-info');
-    info.appendChild(el('span', 'mini-tag', nr.target));
-    info.appendChild(el('h3', 'neuro-title', nr.name));
-    info.appendChild(el('p', 'neuro-dose', nr.dose));
-
-    buildThreePartDetail(info, nr);
-
-    const actions = el('div', 'neuro-actions');
-    const tBtn = el(
-      'button',
-      'btn btn-secondary btn-sm',
-      nr.timerType === 'breath' ? 'Atem-Timer (2 Min.)' : `Timer (${nr.timerSeconds}s)`
-    );
-    tBtn.type = 'button';
-    tBtn.addEventListener('click', () => {
-      timer.open({
-        title: nr.name,
-        seconds: nr.timerSeconds,
-        timerType: nr.timerType,
-        autostart: false
-      });
-    });
-
-    const dBtn = el('button', `btn ${done ? 'btn-done' : 'btn-primary'} btn-sm`, done ? 'Erledigt' : 'Abhaken');
-    dBtn.type = 'button';
-    dBtn.setAttribute('aria-pressed', String(done));
-    dBtn.addEventListener('click', () => {
-      const ci = ensureTodayCheckIn();
-      if (done) {
-        ci.neuroDone = ci.neuroDone.filter((id) => id !== nr.id);
-        saveExerciseLog(nr.id, { done: false });
-      } else {
-        ci.neuroDone.push(nr.id);
-        saveExerciseLog(nr.id, { done: true, load: 'Neuro-Slider sanft', note: '' });
-      }
-      ci.updatedAt = new Date().toISOString();
-      persistState();
-      render();
-    });
-    actions.appendChild(tBtn);
-    actions.appendChild(dBtn);
-    info.appendChild(actions);
-
-    card.appendChild(mediaBtn);
-    card.appendChild(info);
-    nrGrid.appendChild(card);
-  }
-  nrBody.appendChild(nrGrid);
-  nrAcc.appendChild(nrBody);
-  container.appendChild(nrAcc);
-
-  // 5. Die Tagesübungen
+  // 5. Luftige Übungskarten (Details & Logging per 1 Tipp aufklappbar)
   const exList = el('div', 'exercise-list');
-  exList.id = 'sec-exercises';
   currentDay.exercises.forEach((rawEx, idx) => {
     const resolved = resolveExerciseForReadiness(rawEx, readiness);
     const log = getExerciseLog(rawEx.id);
     const latest = getLatestEntryDisplay(rawEx.id);
+    const guideOpen = openGuideIds.has(rawEx.id);
+    const logOpen = openLogIds.has(rawEx.id);
 
     const card = el('article', `exercise-card${log.done ? ' is-done' : ''}${resolved.isSwapped ? ' is-swapped' : ''}`);
 
@@ -531,7 +489,7 @@ function renderTodayView(container) {
     const cardHead = el('div', 'ex-head');
     const titleWrap = el('div', 'ex-title-wrap');
     const metaRow = el('div', 'ex-meta-row');
-    metaRow.appendChild(el('span', 'ex-index', `Übung ${idx + 1}/${currentDay.exercises.length}`));
+    metaRow.appendChild(el('span', 'ex-index', `${idx + 1}/${currentDay.exercises.length}`));
     for (const t of resolved.tags.slice(0, 2)) {
       metaRow.appendChild(el('span', 'mini-tag', t));
     }
@@ -543,8 +501,8 @@ function renderTodayView(container) {
     cardHead.appendChild(titleWrap);
     card.appendChild(cardHead);
 
-    // Bild (klickbar für Lightbox)
-    const imgBtn = el('button', 'ex-image-btn');
+    // Bild (kompakt auf Mobile, tippbar für Lightbox)
+    const imgBtn = el('button', 'ex-image-btn ex-image-compact');
     imgBtn.type = 'button';
     imgBtn.setAttribute('aria-label', `${resolved.displayName} vergrößern`);
     const img = document.createElement('img');
@@ -552,7 +510,7 @@ function renderTodayView(container) {
     img.alt = `${resolved.displayName} Start- und Endposition`;
     img.loading = idx < 2 ? 'eager' : 'lazy';
     imgBtn.appendChild(img);
-    imgBtn.appendChild(el('span', 'zoom-hint', 'Tippen für Großansicht'));
+    imgBtn.appendChild(el('span', 'zoom-hint', 'Großansicht'));
     imgBtn.addEventListener('click', () => openLightbox(resolved.image, `${resolved.displayName} · ${resolved.dose}`));
     card.appendChild(imgBtn);
 
@@ -574,62 +532,99 @@ function renderTodayView(container) {
           : `Hold ${resolved.timerSeconds}s`
     );
     timerBtn.type = 'button';
-    timerBtn.addEventListener('click', () => {
-      timer.open({
+    timerBtn.addEventListener('click', () =>
+      openTimer({
         title: resolved.displayName,
         seconds: resolved.timerSeconds,
         timerType: resolved.timerType,
         autostart: false
-      });
-    });
+      })
+    );
     doseBar.appendChild(doseText);
     doseBar.appendChild(timerBtn);
     card.appendChild(doseBar);
 
-    // 3-teilige Struktur: Ausführung / Wofür es gut ist / Hinweise & typische Fehler
-    buildThreePartDetail(card, resolved);
-
-    // Logging-Inputs
-    const logGrid = el('div', 'log-grid');
-    const loadField = el('label', 'field');
-    loadField.appendChild(el('span', 'field-label', 'Gewicht / Variante'));
-    const loadInput = document.createElement('input');
-    loadInput.type = 'text';
-    loadInput.maxLength = 120;
-    loadInput.placeholder = 'z. B. 12 kg KB, Band leicht';
-    loadInput.value = log.load || '';
-    loadInput.addEventListener('change', () => {
-      saveExerciseLog(rawEx.id, { load: loadInput.value.trim() });
-      showToast('Gewicht gespeichert');
+    // Kompakte Drawer-Schalter (Progressive Disclosure)
+    const drawerRow = el('div', 'card-drawer-row');
+    const guideBtn = el('button', `drawer-pill${guideOpen ? ' is-open' : ''}`, guideOpen ? 'Anleitung −' : 'Anleitung +');
+    guideBtn.type = 'button';
+    guideBtn.setAttribute('aria-expanded', String(guideOpen));
+    guideBtn.addEventListener('click', () => {
+      if (guideOpen) openGuideIds.delete(rawEx.id);
+      else openGuideIds.add(rawEx.id);
+      render();
     });
-    loadField.appendChild(loadInput);
 
-    const noteField = el('label', 'field');
-    noteField.appendChild(el('span', 'field-label', 'Gefühl / Notiz'));
-    const noteInput = document.createElement('input');
-    noteInput.type = 'text';
-    noteInput.maxLength = 500;
-    noteInput.placeholder = 'z. B. Schulter frei, 2/10 Zug';
-    noteInput.value = log.note || '';
-    noteInput.addEventListener('change', () => {
-      saveExerciseLog(rawEx.id, { note: noteInput.value.trim() });
-      showToast('Notiz gespeichert');
+    const hasSavedMeta = Boolean(log.load || log.note);
+    const logLabelBase = log.load ? `Notiz · ${log.load}` : hasSavedMeta ? 'Notiz ✓' : 'Gewicht & Notiz';
+    const logBtn = el(
+      'button',
+      `drawer-pill${logOpen ? ' is-open' : ''}${hasSavedMeta ? ' has-data' : ''}`,
+      logOpen ? `${logLabelBase} −` : `${logLabelBase} +`
+    );
+    logBtn.type = 'button';
+    logBtn.setAttribute('aria-expanded', String(logOpen));
+    logBtn.addEventListener('click', () => {
+      if (logOpen) openLogIds.delete(rawEx.id);
+      else openLogIds.add(rawEx.id);
+      render();
     });
-    noteField.appendChild(noteInput);
 
-    logGrid.appendChild(loadField);
-    logGrid.appendChild(noteField);
-    card.appendChild(logGrid);
+    drawerRow.appendChild(guideBtn);
+    drawerRow.appendChild(logBtn);
+    card.appendChild(drawerRow);
+
+    if (guideOpen) {
+      buildThreePartDetail(card, resolved);
+    }
+
+    // Eingabefelder (bei geöffnetem Drawer sichtbar)
+    let loadVal = log.load || '';
+    let noteVal = log.note || '';
+    if (logOpen) {
+      const logGrid = el('div', 'log-grid drawer-log-grid');
+      const loadField = el('label', 'field');
+      loadField.appendChild(el('span', 'field-label', 'Gewicht / Variante'));
+      const loadInput = document.createElement('input');
+      loadInput.type = 'text';
+      loadInput.maxLength = 120;
+      loadInput.placeholder = 'z. B. 12 kg KB, Band leicht';
+      loadInput.value = loadVal;
+      loadInput.addEventListener('change', () => {
+        loadVal = loadInput.value.trim();
+        saveExerciseLog(rawEx.id, { load: loadVal });
+        showToast('Gewicht gespeichert');
+      });
+      loadField.appendChild(loadInput);
+
+      const noteField = el('label', 'field');
+      noteField.appendChild(el('span', 'field-label', 'Gefühl / Notiz'));
+      const noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.maxLength = 500;
+      noteInput.placeholder = 'z. B. Schulter frei, 2/10 Zug';
+      noteInput.value = noteVal;
+      noteInput.addEventListener('change', () => {
+        noteVal = noteInput.value.trim();
+        saveExerciseLog(rawEx.id, { note: noteVal });
+        showToast('Notiz gespeichert');
+      });
+      noteField.appendChild(noteInput);
+
+      logGrid.appendChild(loadField);
+      logGrid.appendChild(noteField);
+      card.appendChild(logGrid);
+    }
 
     // Footer: Letzter Stand + Abhaken
     const foot = el('div', 'ex-foot');
     const lastBox = el('div', 'last-entry');
     if (log.done && log.completedAt) {
-      lastBox.textContent = `Heute erledigt · ${formatDateTimeDE(log.completedAt)}`;
+      lastBox.textContent = `Heute · ${formatDateTimeDE(log.completedAt)}`;
     } else if (latest && latest.completedAt) {
-      lastBox.textContent = `Zuletzt: ${formatDateTimeDE(latest.completedAt)}${latest.load ? ` (${latest.load})` : ''}`;
+      lastBox.textContent = `Zuletzt: ${formatDateTimeDE(latest.completedAt)}`;
     } else {
-      lastBox.textContent = 'Noch kein Eintrag gespeichert';
+      lastBox.textContent = 'Offen';
     }
 
     const doneBtn = el('button', `btn ${log.done ? 'btn-done' : 'btn-primary'} done-btn`, log.done ? 'Erledigt ✓' : 'Übung abhaken');
@@ -637,10 +632,12 @@ function renderTodayView(container) {
     doneBtn.setAttribute('aria-pressed', String(log.done));
     doneBtn.addEventListener('click', () => {
       const nextDone = !log.done;
+      const loadInput = card.querySelector('.drawer-log-grid input:nth-of-type(1)');
+      const noteInput = card.querySelector('.drawer-log-grid input:nth-of-type(2)');
       saveExerciseLog(rawEx.id, {
         done: nextDone,
-        load: loadInput.value.trim(),
-        note: noteInput.value.trim()
+        load: loadInput ? loadInput.value.trim() : loadVal,
+        note: noteInput ? noteInput.value.trim() : noteVal
       });
       render();
       showToast(nextDone ? `${resolved.displayName} erledigt` : 'Haken entfernt');
@@ -704,7 +701,15 @@ function handleResetAll() {
   showToast('Alle lokalen Daten wurden zurückgesetzt.');
 }
 
-function updateNavButtons() {
+function updateNavUI() {
+  const titleEl = document.getElementById('header-title');
+  if (titleEl) titleEl.textContent = TAB_TITLES[activeTab] || 'Resilience Plan';
+
+  const isResetActive = ensureTodayCheckIn().readiness === 'full';
+  document.querySelectorAll('[data-reset-dot]').forEach((dot) => {
+    dot.hidden = !isResetActive;
+  });
+
   document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
     const target = btn.getAttribute('data-nav-tab');
     const isActive = target === activeTab;
@@ -740,7 +745,7 @@ function mountLibrary() {
       mountLibrary();
     },
     onOpenLightbox: openLightbox,
-    onOpenTimer: (opts) => timer.open(opts),
+    onOpenTimer: openTimer,
     onSaveLog: (exId, patch) => {
       saveExerciseLog(exId, patch);
       mountLibrary();
@@ -751,18 +756,70 @@ function mountLibrary() {
   });
 }
 
+function mountReset() {
+  const mainReset = document.getElementById('view-reset');
+  renderResetView({
+    container: mainReset,
+    checkIn: ensureTodayCheckIn(),
+    openNeuroIds,
+    onSetReadiness: (key, label) => {
+      const ci = ensureTodayCheckIn();
+      ci.readiness = key;
+      ci.updatedAt = new Date().toISOString();
+      persistState();
+      updateNavUI();
+      mountReset();
+      showToast(key === 'full' ? 'Reset-Modus aktiv — „Heute“ ist angepasst.' : `Modus gesetzt: ${label}`);
+    },
+    onToggleTag: (tag) => {
+      const ci = ensureTodayCheckIn();
+      const idx = ci.tags.indexOf(tag);
+      if (idx >= 0) ci.tags.splice(idx, 1);
+      else ci.tags.push(tag);
+      ci.updatedAt = new Date().toISOString();
+      persistState();
+      mountReset();
+    },
+    onToggleNeuroOpen: (id) => {
+      if (openNeuroIds.has(id)) openNeuroIds.delete(id);
+      else openNeuroIds.add(id);
+      mountReset();
+    },
+    onToggleNeuroDone: (nr, wasDone) => {
+      const ci = ensureTodayCheckIn();
+      if (wasDone) {
+        ci.neuroDone = ci.neuroDone.filter((id) => id !== nr.id);
+        saveExerciseLog(nr.id, { done: false });
+      } else {
+        ci.neuroDone.push(nr.id);
+        saveExerciseLog(nr.id, { done: true, load: 'Neuro-Slider sanft', note: '' });
+      }
+      ci.updatedAt = new Date().toISOString();
+      persistState();
+      mountReset();
+      showToast(wasDone ? 'Haken entfernt' : `${nr.name} erledigt`);
+    },
+    onOpenLightbox: openLightbox,
+    onOpenTimer: openTimer
+  });
+}
+
 function render() {
-  updateNavButtons();
+  updateNavUI();
   const mainToday = document.getElementById('view-today');
+  const mainReset = document.getElementById('view-reset');
   const mainLibrary = document.getElementById('view-library');
   const mainProgress = document.getElementById('view-progress');
 
   mainToday.hidden = activeTab !== 'today';
+  mainReset.hidden = activeTab !== 'reset';
   mainLibrary.hidden = activeTab !== 'library';
   mainProgress.hidden = activeTab !== 'progress';
 
   if (activeTab === 'today') {
     renderTodayView(mainToday);
+  } else if (activeTab === 'reset') {
+    mountReset();
   } else if (activeTab === 'library') {
     mountLibrary();
   } else {
@@ -782,6 +839,12 @@ function init() {
   applyTheme(state.theme);
   renderBanner();
 
+  try {
+    window.history.replaceState({ tab: activeTab }, '', TAB_HASH[activeTab]);
+  } catch {
+    // Ignore
+  }
+
   document.getElementById('theme-toggle').addEventListener('click', () => {
     const currentEffective = document.documentElement.dataset.theme;
     state.theme = currentEffective === 'dark' ? 'light' : 'dark';
@@ -795,6 +858,7 @@ function init() {
     });
   });
 
+  attachDaySwipe(document.getElementById('view-today'));
   render();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {

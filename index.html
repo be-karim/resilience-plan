@@ -4,25 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1F6E62" />
-  <meta name="description" content="Mobile-First Wochenplan & Übungs-Bibliothek für Kraft, Sehnen, 50-km-Lauf, Kampfsport, Turnen, Breaking und Nervensystem-Reset." />
-  <title>Resilience Plan — Training &amp; Bibliothek</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Resilience" />
+  <meta name="description" content="Mobile-First Wochenplan, Nervensystem-Reset & Übungs-Bibliothek für Kraft, Sehnen, 50-km-Lauf, Kampfsport, Turnen und Breaking." />
+  <title>Resilience Plan</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
+  <header class="app-header">
+    <div class="app-header-inner">
       <div class="brand-wrap">
-        <h1 class="brand-title">Resilience Plan</h1>
+        <h1 class="brand-title" id="header-title">Heute</h1>
         <p class="brand-date" id="header-date"></p>
       </div>
-      <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dunkel</button>
-    </header>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false" aria-label="Darstellung wechseln">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" data-theme-icon>
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span data-theme-label>Dunkel</span>
+      </button>
+    </div>
+  </header>
 
+  <div class="app-shell">
     <div class="desktop-tabs" role="tablist" aria-label="Hauptansicht">
       <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute</button>
+      <button type="button" class="nav-btn" role="tab" data-nav-tab="reset" aria-selected="false">
+        <span>Reset</span>
+        <span class="nav-dot" data-reset-dot hidden aria-hidden="true"></span>
+      </button>
       <button type="button" class="nav-btn" role="tab" data-nav-tab="library" aria-selected="false">Bibliothek</button>
       <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf</button>
     </div>
@@ -31,15 +46,43 @@
 
     <main>
       <div id="view-today" role="tabpanel" aria-label="Heute und Wochenplan"></div>
+      <div id="view-reset" role="tabpanel" aria-label="Nervensystem und Reset" hidden></div>
       <div id="view-library" role="tabpanel" aria-label="Übungsbibliothek" hidden></div>
       <div id="view-progress" role="tabpanel" aria-label="Verlauf und Backup" hidden></div>
     </main>
   </div>
 
   <nav class="bottom-nav" role="tablist" aria-label="Mobile Navigation">
-    <button type="button" class="nav-btn is-active" role="tab" data-nav-tab="today" aria-selected="true">Heute</button>
-    <button type="button" class="nav-btn" role="tab" data-nav-tab="library" aria-selected="false">Bibliothek</button>
-    <button type="button" class="nav-btn" role="tab" data-nav-tab="progress" aria-selected="false">Verlauf</button>
+    <button type="button" class="tab-item is-active" role="tab" data-nav-tab="today" aria-selected="true">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 2v4M16 2v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="tab-label">Heute</span>
+    </button>
+    <button type="button" class="tab-item" role="tab" data-nav-tab="reset" aria-selected="false">
+      <span class="tab-icon-wrap">
+        <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 13c1.5-2.5 3-3.5 4-3.5s2.5 1 4 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-dot tab-dot" data-reset-dot hidden aria-hidden="true"></span>
+      </span>
+      <span class="tab-label">Reset</span>
+    </button>
+    <button type="button" class="tab-item" role="tab" data-nav-tab="library" aria-selected="false">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 8h8M8 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="tab-label">Bibliothek</span>
+    </button>
+    <button type="button" class="tab-item" role="tab" data-nav-tab="progress" aria-selected="false">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="tab-label">Verlauf</span>
+    </button>
   </nav>
 
   <!-- Hold- & Atem-Timer Modal -->
