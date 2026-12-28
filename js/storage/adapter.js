@@ -15,6 +15,7 @@ export function createEmptyState(selectedDayId = 'day-1') {
     schemaVersion: STORAGE_SCHEMA_VERSION,
     theme: 'auto',
     selectedDayId: VALID_DAY_IDS.includes(selectedDayId) ? selectedDayId : 'day-1',
+    dayExtras: {},
     checkIns: {},
     logs: {},
     exerciseHistory: {}
@@ -61,6 +62,20 @@ export function validateImportedState(raw) {
     VALID_DAY_IDS.includes(raw.selectedDayId) ? raw.selectedDayId : 'day-1'
   );
   next.theme = VALID_THEMES.includes(raw.theme) ? raw.theme : 'auto';
+
+  if (raw.dayExtras !== undefined && !isPlainObject(raw.dayExtras)) {
+    throw new Error('Zusatzübungen pro Tag im Backup sind beschädigt. Bitte wähle eine gültige JSON-Datei.');
+  }
+  if (isPlainObject(raw.dayExtras)) {
+    for (const [dayId, ids] of Object.entries(raw.dayExtras)) {
+      if (!VALID_DAY_IDS.includes(dayId) || !Array.isArray(ids)) continue;
+      const clean = [];
+      for (const id of sanitizeStringArray(ids, 10, 60)) {
+        if (!clean.includes(id)) clean.push(id);
+      }
+      if (clean.length > 0) next.dayExtras[dayId] = clean;
+    }
+  }
 
   if (raw.checkIns !== undefined && !isPlainObject(raw.checkIns)) {
     throw new Error('Check-in-Daten im Backup sind beschädigt. Bitte wähle eine gültige JSON-Datei.');

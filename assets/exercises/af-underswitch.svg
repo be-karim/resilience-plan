@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" fill="none">
+  <rect width="768" height="768" fill="#F5F3EE"/>
+  
+    <line x1="40" y1="584" x2="728" y2="584" stroke="#1F2933" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.35"/>
+    <rect x="52" y="572" width="294" height="12" rx="6" fill="#C9C4B8" stroke="#1F2933" stroke-width="2.5"/>
+    <rect x="422" y="572" width="294" height="12" rx="6" fill="#C9C4B8" stroke="#1F2933" stroke-width="2.5"/>
+    <!-- Left START: Hovering Beast -->
+    <path d="M126 470 L156 540 L88 560" stroke="#1F2933" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 470 L156 540 L88 560" stroke="#F6EFE8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M248 468 L274 560" stroke="#1F2933" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M248 468 L274 560" stroke="#F6EFE8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 442 L162 438 L170 490 L106 492 Z" fill="#1F2933" stroke="#1F2933" stroke-width="3.5"/>
+    <path d="M160 440 L256 448 L250 498 L160 490 Z" fill="#222B32" stroke="#1F2933" stroke-width="3.5"/>
+    <circle cx="286" cy="444" r="22" fill="#F6EFE8" stroke="#1F2933" stroke-width="3.5"/>
+  <path d="M266 440 Q284 416 306 438 Q298 428 270 434Z" fill="#1F2933"/>
+
+    <path d="M334 340 Q384 296 434 340" stroke="#2D8A7B" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M416.0 336.2 L434 340 L427.9 322.7" stroke="#2D8A7B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Right END: Rotating leg threading underneath into Crab -->
+    <path d="M568 492 L652 468 L688 520" stroke="#1F2933" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M568 492 L652 468 L688 520" stroke="#F6EFE8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M540 490 L612 520 L634 560" stroke="#1F2933" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M540 490 L612 520 L634 560" stroke="#F6EFE8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M498 456 L488 560" stroke="#1F2933" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M498 456 L488 560" stroke="#F6EFE8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M532 468 L592 466 L594 516 L532 516 Z" fill="#1F2933" stroke="#1F2933" stroke-width="3.5"/>
+    <path d="M484 434 L548 468 L536 512 L476 476 Z" fill="#222B32" stroke="#1F2933" stroke-width="3.5"/>
+    <ellipse cx="526" cy="482" rx="26" ry="16" fill="#D97757" fill-opacity="0.94" stroke="#1F2933" stroke-width="2"/>
+    <ellipse cx="496" cy="452" rx="14" ry="18" fill="#D97757" fill-opacity="0.88" stroke="#1F2933" stroke-width="2"/>
+    <path d="M536 466 L568 422 L596 442" stroke="#1F2933" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M536 466 L568 422 L596 442" stroke="#F6EFE8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="464" cy="404" r="22" fill="#F6EFE8" stroke="#1F2933" stroke-width="3.5"/>
+  <path d="M444 400 Q462 376 484 398 Q476 388 448 394Z" fill="#1F2933"/>
+    <path d="M590 546 Q646 544 684 528" stroke="#2D8A7B" stroke-width="4" stroke-dasharray="6 6" fill="none"/>
+  
+</svg>

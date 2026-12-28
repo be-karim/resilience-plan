@@ -2,6 +2,7 @@ import {
   PLAN_DAYS,
   READINESS_LEVELS,
   WARMUP_BLOCK,
+  getDayExercises,
   resolveExerciseForReadiness
 } from './data/plan.js';
 import { getLocalDateKey } from './storage/adapter.js';
@@ -48,6 +49,8 @@ const openNeuroIds = new Set();
 const libraryState = {
   category: 'all',
   query: '',
+  hideInDay: true,
+  targetDayId: '',
   openIds: new Set()
 };
 
@@ -244,7 +247,28 @@ function formatTodayHeader() {
 
 function countDoneForDay(day, dateKey = todayKey()) {
   const dayLog = state.logs[dateKey] || {};
-  return day.exercises.reduce((sum, ex) => sum + (dayLog[ex.id]?.done ? 1 : 0), 0);
+  const list = getDayExercises(day, state.dayExtras);
+  return list.reduce((sum, ex) => sum + (dayLog[ex.id]?.done ? 1 : 0), 0);
+}
+
+function addExerciseToDay(dayId, ex) {
+  if (!state.dayExtras) state.dayExtras = {};
+  if (!Array.isArray(state.dayExtras[dayId])) state.dayExtras[dayId] = [];
+  if (!state.dayExtras[dayId].includes(ex.id)) {
+    state.dayExtras[dayId].push(ex.id);
+    persistState();
+  }
+  const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  showToast(`„${ex.name}“ zu Tag ${dayObj ? dayObj.dayNumber : ''} hinzugefügt`);
+}
+
+function removeExerciseFromDay(dayId, ex) {
+  if (!state.dayExtras || !Array.isArray(state.dayExtras[dayId])) return;
+  state.dayExtras[dayId] = state.dayExtras[dayId].filter((id) => id !== ex.id);
+  if (state.dayExtras[dayId].length === 0) delete state.dayExtras[dayId];
+  persistState();
+  const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  showToast(`„${ex.name}“ aus Tag ${dayObj ? dayObj.dayNumber : ''} entfernt`);
 }
 
 function pushExerciseHistory(exId, { load, note, completedAt, readiness }) {
@@ -310,7 +334,7 @@ function switchTab(nextTab, { pushHistory = true } = {}) {
   }
   activeTab = nextTab;
   render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function selectDayByOffset(delta) {
@@ -399,15 +423,17 @@ function renderTodayView(container) {
   let activePillEl = null;
 
   for (const day of PLAN_DAYS) {
+    const dayExList = getDayExercises(day, state.dayExtras);
     const doneCount = countDoneForDay(day);
     const isCurrent = day.id === currentDay.id;
-    const pill = el('button', `day-pill${isCurrent ? ' is-active' : ''}${doneCount === day.exercises.length ? ' is-complete' : ''}`);
+    const pill = el('button', `day-pill${isCurrent ? ' is-active' : ''}${doneCount === dayExList.length ? ' is-complete' : ''}`);
     pill.type = 'button';
     pill.setAttribute('aria-pressed', String(isCurrent));
     pill.appendChild(el('span', 'day-pill-num', `Tag ${day.dayNumber}`));
-    pill.appendChild(el('span', 'day-pill-count', `${doneCount}/${day.exercises.length}`));
+    pill.appendChild(el('span', 'day-pill-count', `${doneCount}/${dayExList.length}`));
     pill.addEventListener('click', () => {
       state.selectedDayId = day.id;
+      libraryState.targetDayId = day.id;
       persistState();
       render();
     });
@@ -424,16 +450,17 @@ function renderTodayView(container) {
   }
 
   // 3. Kompakter Tages-Kopf
+  const currentExercises = getDayExercises(currentDay, state.dayExtras);
   const dayHero = el('section', 'day-hero');
   const heroTop = el('div', 'day-hero-top');
   heroTop.appendChild(el('span', 'section-eyebrow', `Tag ${currentDay.dayNumber} · ca. ${currentDay.estimatedMinutes} Min.`));
-  heroTop.appendChild(el('span', 'progress-counter', `${countDoneForDay(currentDay)} / ${currentDay.exercises.length} erledigt`));
+  heroTop.appendChild(el('span', 'progress-counter', `${countDoneForDay(currentDay)} / ${currentExercises.length} erledigt`));
   dayHero.appendChild(heroTop);
   dayHero.appendChild(el('h2', 'day-title', currentDay.title));
   dayHero.appendChild(el('p', 'day-subtitle', currentDay.downRegNote));
   container.appendChild(dayHero);
 
-  // 4. Schlankes Animal-Flow Warm-up (einklappbar)
+  // 4. Schlankes Animal-Flow Warm-up mit Bildern (einklappbar)
   const warmupDoneCount = checkIn.warmupDone.length;
   const wuAcc = el('details', 'module-accordion');
   wuAcc.open = warmupOpen;
@@ -452,7 +479,22 @@ function renderTodayView(container) {
   wuBody.appendChild(el('p', 'tip-box', WARMUP_BLOCK.tip));
   for (const step of WARMUP_BLOCK.steps) {
     const checked = checkIn.warmupDone.includes(step.id);
-    const label = el('label', `check-row${checked ? ' is-checked' : ''}`);
+    const row = el('div', `warmup-step-row${checked ? ' is-checked' : ''}`);
+
+    if (step.image) {
+      const thumbBtn = el('button', 'warmup-thumb-btn');
+      thumbBtn.type = 'button';
+      thumbBtn.setAttribute('aria-label', `${step.label} groß anzeigen`);
+      const tImg = document.createElement('img');
+      tImg.src = step.image;
+      tImg.alt = step.label;
+      tImg.loading = 'lazy';
+      thumbBtn.appendChild(tImg);
+      thumbBtn.addEventListener('click', () => openLightbox(step.image, step.label));
+      row.appendChild(thumbBtn);
+    }
+
+    const label = el('label', `check-row warmup-check-label${checked ? ' is-checked' : ''}`);
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.checked = checked;
@@ -469,14 +511,15 @@ function renderTodayView(container) {
     textCol.appendChild(el('span', 'check-detail', step.detail));
     label.appendChild(cb);
     label.appendChild(textCol);
-    wuBody.appendChild(label);
+    row.appendChild(label);
+    wuBody.appendChild(row);
   }
   wuAcc.appendChild(wuBody);
   container.appendChild(wuAcc);
 
   // 5. Luftige Übungskarten (Details & Logging per 1 Tipp aufklappbar)
   const exList = el('div', 'exercise-list');
-  currentDay.exercises.forEach((rawEx, idx) => {
+  currentExercises.forEach((rawEx, idx) => {
     const resolved = resolveExerciseForReadiness(rawEx, readiness);
     const log = getExerciseLog(rawEx.id);
     const latest = getLatestEntryDisplay(rawEx.id);
@@ -489,9 +532,12 @@ function renderTodayView(container) {
     const cardHead = el('div', 'ex-head');
     const titleWrap = el('div', 'ex-title-wrap');
     const metaRow = el('div', 'ex-meta-row');
-    metaRow.appendChild(el('span', 'ex-index', `${idx + 1}/${currentDay.exercises.length}`));
+    metaRow.appendChild(el('span', 'ex-index', `${idx + 1}/${currentExercises.length}`));
     for (const t of resolved.tags.slice(0, 2)) {
       metaRow.appendChild(el('span', 'mini-tag', t));
+    }
+    if (rawEx.isCustomAdded) {
+      metaRow.appendChild(el('span', 'mini-tag in-day-pill', 'Hinzugefügt'));
     }
     titleWrap.appendChild(metaRow);
     titleWrap.appendChild(el('h3', 'ex-title', resolved.displayName));
@@ -499,6 +545,16 @@ function renderTodayView(container) {
       titleWrap.appendChild(el('span', 'swap-badge', `Reset-Tausch statt ${resolved.originalName}`));
     }
     cardHead.appendChild(titleWrap);
+    if (rawEx.isCustomAdded) {
+      const remBtn = el('button', 'remove-custom-btn', 'Entfernen');
+      remBtn.type = 'button';
+      remBtn.setAttribute('aria-label', `${resolved.displayName} aus Tag ${currentDay.dayNumber} entfernen`);
+      remBtn.addEventListener('click', () => {
+        removeExerciseFromDay(currentDay.id, rawEx);
+        render();
+      });
+      cardHead.appendChild(remBtn);
+    }
     card.appendChild(cardHead);
 
     // Bild (kompakt auf Mobile, tippbar für Lightbox)
@@ -650,6 +706,22 @@ function renderTodayView(container) {
     exList.appendChild(card);
   });
   container.appendChild(exList);
+
+  // Button: Weitere Übungen für diesen Tag aus der Bibliothek hinzufügen
+  const addMoreBtn = el(
+    'button',
+    'add-day-exercise-btn',
+    `+ Übung für Tag ${currentDay.dayNumber} hinzufügen`
+  );
+  addMoreBtn.type = 'button';
+  addMoreBtn.addEventListener('click', () => {
+    libraryState.hideInDay = true;
+    libraryState.targetDayId = currentDay.id;
+    libraryState.category = 'all';
+    libraryState.query = '';
+    switchTab('library');
+  });
+  container.appendChild(addMoreBtn);
 }
 
 function handleExport() {
@@ -720,6 +792,9 @@ function updateNavUI() {
 
 function mountLibrary() {
   const mainLibrary = document.getElementById('view-library');
+  if (!libraryState.targetDayId) {
+    libraryState.targetDayId = state.selectedDayId || 'day-1';
+  }
   renderLibraryView({
     container: mainLibrary,
     state,
@@ -737,6 +812,22 @@ function mountLibrary() {
     },
     onCategoryChange: (cat) => {
       libraryState.category = cat;
+      mountLibrary();
+    },
+    onModeChange: (hideInDay) => {
+      libraryState.hideInDay = Boolean(hideInDay);
+      mountLibrary();
+    },
+    onTargetDayChange: (dayId) => {
+      libraryState.targetDayId = dayId;
+      mountLibrary();
+    },
+    onAddToDay: (dayId, ex) => {
+      addExerciseToDay(dayId, ex);
+      mountLibrary();
+    },
+    onRemoveFromDay: (dayId, ex) => {
+      removeExerciseFromDay(dayId, ex);
       mountLibrary();
     },
     onToggleOpen: (id) => {

@@ -1,4 +1,10 @@
-import { LIBRARY_CATEGORIES, filterLibraryExercises } from '../data/plan.js';
+import {
+  ALL_LIBRARY_EXERCISES,
+  LIBRARY_CATEGORIES,
+  PLAN_DAYS,
+  filterLibraryExercises,
+  getDayExercises
+} from '../data/plan.js';
 import { formatDateTimeDE } from './progress.js';
 
 function el(tag, className, text) {
@@ -11,7 +17,6 @@ function el(tag, className, text) {
 function buildThreePartDetail(container, ex) {
   const detailWrap = el('div', 'three-part-wrap');
 
-  // 1. Ausführung
   const execBlock = el('div', 'detail-block detail-execution');
   execBlock.appendChild(el('h4', 'detail-heading', 'Ausführung'));
   const ol = el('ol', 'detail-list');
@@ -21,13 +26,11 @@ function buildThreePartDetail(container, ex) {
   execBlock.appendChild(ol);
   detailWrap.appendChild(execBlock);
 
-  // 2. Wofür es gut ist
   const benBlock = el('div', 'detail-block detail-benefit');
   benBlock.appendChild(el('h4', 'detail-heading', 'Wofür es gut ist'));
   benBlock.appendChild(el('p', 'detail-copy', ex.benefit || ''));
   detailWrap.appendChild(benBlock);
 
-  // 3. Hinweise & typische Fehler
   const hintBlock = el('div', 'detail-block detail-hints');
   hintBlock.appendChild(el('h4', 'detail-heading', 'Hinweise & typische Fehler'));
   const ul = el('ul', 'detail-list');
@@ -48,6 +51,10 @@ export function renderLibraryView({
   libraryState,
   onQueryChange,
   onCategoryChange,
+  onModeChange,
+  onTargetDayChange,
+  onAddToDay,
+  onRemoveFromDay,
   onToggleOpen,
   onOpenLightbox,
   onOpenTimer,
@@ -58,22 +65,78 @@ export function renderLibraryView({
 }) {
   container.textContent = '';
 
+  const targetDayId = libraryState.targetDayId || state.selectedDayId || 'day-1';
+  const targetDay = PLAN_DAYS.find((d) => d.id === targetDayId) || PLAN_DAYS[0];
+  const dayExercises = getDayExercises(targetDay, state.dayExtras);
+  const inTargetIds = new Set(dayExercises.map((ex) => ex.id));
+  const customInTargetIds = new Set(
+    Array.isArray(state.dayExtras?.[targetDay.id]) ? state.dayExtras[targetDay.id] : []
+  );
+  const hideInDay = Boolean(libraryState.hideInDay);
+  const excludeIds = hideInDay ? inTargetIds : null;
+
   const headerCard = el('section', 'panel-card library-head-card');
   headerCard.appendChild(el('h2', 'section-title', 'Übungs-Bibliothek'));
-  headerCard.appendChild(
-    el(
-      'p',
-      'muted-copy',
-      'Suche gezielt nach Übungen oder filtere nach Vorbeugung (Shin Splints, Bizepssehne, Rotatoren, Lat & Achsel, Alltag).'
-    )
+
+  // Modus-Umschalter: "Für Tag X" (blendet bereits enthaltene aus) vs. "Alle"
+  const modeBar = el('div', 'library-mode-bar');
+  const toggle = el('div', 'segmented-toggle');
+  toggle.setAttribute('role', 'group');
+  toggle.setAttribute('aria-label', 'Anzeigemodus Bibliothek');
+
+  const btnForDay = el(
+    'button',
+    `seg-btn${hideInDay ? ' is-active' : ''}`,
+    `+ Für Tag ${targetDay.dayNumber}`
   );
+  btnForDay.type = 'button';
+  btnForDay.setAttribute('aria-pressed', String(hideInDay));
+  btnForDay.addEventListener('click', () => onModeChange(true));
+
+  const btnAll = el(
+    'button',
+    `seg-btn${!hideInDay ? ' is-active' : ''}`,
+    `Alle (${ALL_LIBRARY_EXERCISES.length})`
+  );
+  btnAll.type = 'button';
+  btnAll.setAttribute('aria-pressed', String(!hideInDay));
+  btnAll.addEventListener('click', () => onModeChange(false));
+
+  toggle.appendChild(btnForDay);
+  toggle.appendChild(btnAll);
+
+  const daySelect = document.createElement('select');
+  daySelect.className = 'day-select';
+  daySelect.setAttribute('aria-label', 'Ziel-Tag auswählen');
+  for (const d of PLAN_DAYS) {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `Tag ${d.dayNumber}`;
+    if (d.id === targetDay.id) opt.selected = true;
+    daySelect.appendChild(opt);
+  }
+  daySelect.addEventListener('change', () => onTargetDayChange(daySelect.value));
+
+  modeBar.appendChild(toggle);
+  modeBar.appendChild(daySelect);
+  headerCard.appendChild(modeBar);
+
+  if (hideInDay) {
+    headerCard.appendChild(
+      el(
+        'p',
+        'mode-helper-copy',
+        `Übungen, die schon in Tag ${targetDay.dayNumber} enthalten sind, werden hier automatisch ausgeblendet.`
+      )
+    );
+  }
 
   // Suchfeld
   const searchWrap = el('div', 'library-search-wrap');
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
   searchInput.className = 'library-search-input';
-  searchInput.placeholder = 'Suchen: z. B. Achsel, Shin, Bizeps, Rotatoren, Budokon…';
+  searchInput.placeholder = 'Suchen: z. B. Animal, Achsel, Shin, Bizeps…';
   searchInput.setAttribute('aria-label', 'Übungen durchsuchen');
   searchInput.value = libraryState.query || '';
 
@@ -103,7 +166,7 @@ export function renderLibraryView({
   const strip = el('div', 'category-strip');
 
   for (const cat of LIBRARY_CATEGORIES) {
-    const count = filterLibraryExercises({ category: cat.key, query: '' }).length;
+    const count = filterLibraryExercises({ category: cat.key, query: '', excludeIds }).length;
     const isActive = libraryState.category === cat.key;
     const chip = el('button', `cat-chip${isActive ? ' is-selected' : ''}`);
     chip.type = 'button';
@@ -121,7 +184,8 @@ export function renderLibraryView({
   // Gefilterte Ergebnisse
   const results = filterLibraryExercises({
     category: libraryState.category,
-    query: libraryState.query
+    query: libraryState.query,
+    excludeIds
   });
 
   const activeCat = LIBRARY_CATEGORIES.find((c) => c.key === libraryState.category) || LIBRARY_CATEGORIES[0];
@@ -130,7 +194,9 @@ export function renderLibraryView({
     el(
       'span',
       'library-result-count',
-      `${results.length} ${results.length === 1 ? 'Übung' : 'Übungen'} in „${activeCat.label}“`
+      hideInDay
+        ? `${results.length} weitere ${results.length === 1 ? 'Übung' : 'Übungen'} für Tag ${targetDay.dayNumber} · „${activeCat.label}“`
+        : `${results.length} ${results.length === 1 ? 'Übung' : 'Übungen'} in „${activeCat.label}“`
     )
   );
   if (activeCat.description) {
@@ -142,7 +208,13 @@ export function renderLibraryView({
     const empty = el('section', 'panel-card empty-state');
     empty.appendChild(el('p', 'empty-title', 'Keine passenden Übungen gefunden'));
     empty.appendChild(
-      el('p', 'muted-copy', 'Probiere einen kürzeren Begriff (z. B. „Achsel“, „Hüfte“ oder „Sehne“) oder setze die Filter zurück.')
+      el(
+        'p',
+        'muted-copy',
+        hideInDay
+          ? `Eventuell sind alle Treffer schon in Tag ${targetDay.dayNumber}. Probiere einen anderen Begriff oder schalte auf „Alle“.`
+          : 'Probiere einen kürzeren Begriff (z. B. „Animal“, „Achsel“ oder „Shin“) oder setze die Filter zurück.'
+      )
     );
     const resetBtn = el('button', 'btn btn-primary btn-sm', 'Filter zurücksetzen');
     resetBtn.type = 'button';
@@ -160,10 +232,14 @@ export function renderLibraryView({
     const isOpen = libraryState.openIds.has(ex.id);
     const log = getExerciseLog(ex.id);
     const latest = getLatestEntry(ex.id);
+    const isInTargetDay = inTargetIds.has(ex.id);
+    const isCustomInTarget = customInTargetIds.has(ex.id);
 
     const card = el('article', `library-card${log.done ? ' is-done' : ''}${isOpen ? ' is-open' : ''}`);
 
-    // Kompakter Kopf zum Auf-/Zuklappen
+    // Kompakter Zeilen-Kopf mit optionalem direktem "+ Tag X"-Button
+    const topRow = el('div', 'library-top-row');
+
     const headBtn = el('button', 'library-card-head');
     headBtn.type = 'button';
     headBtn.setAttribute('aria-expanded', String(isOpen));
@@ -180,6 +256,9 @@ export function renderLibraryView({
     for (const t of (ex.tags || []).slice(0, 1)) {
       topMeta.appendChild(el('span', 'mini-tag', t));
     }
+    if (isInTargetDay && !hideInDay) {
+      topMeta.appendChild(el('span', 'mini-tag in-day-pill', `In Tag ${targetDay.dayNumber}`));
+    }
     if (log.done) {
       topMeta.appendChild(el('span', 'mini-tag done-pill', 'Heute ✓'));
     }
@@ -194,20 +273,34 @@ export function renderLibraryView({
     headBtn.appendChild(summary);
     headBtn.appendChild(chevron);
     headBtn.addEventListener('click', () => onToggleOpen(ex.id));
-    card.appendChild(headBtn);
+    topRow.appendChild(headBtn);
+
+    // Direkt-Aktion: + Zu Tag X (nur wenn noch nicht drin)
+    if (!isInTargetDay) {
+      const addBtn = el('button', 'quick-add-btn', `+ Tag ${targetDay.dayNumber}`);
+      addBtn.type = 'button';
+      addBtn.setAttribute('aria-label', `${ex.name} zu Tag ${targetDay.dayNumber} hinzufügen`);
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onAddToDay(targetDay.id, ex);
+      });
+      topRow.appendChild(addBtn);
+    }
+
+    card.appendChild(topRow);
 
     if (isOpen) {
       const body = el('div', 'library-card-body');
 
       // Großes Bild mit Lightbox
-      const imgBtn = el('button', 'ex-image-btn');
+      const imgBtn = el('button', 'ex-image-btn ex-image-compact');
       imgBtn.type = 'button';
       imgBtn.setAttribute('aria-label', `${ex.name} vergrößern`);
       const bigImg = document.createElement('img');
       bigImg.src = ex.image;
       bigImg.alt = `${ex.name} Start- und Endposition`;
       imgBtn.appendChild(bigImg);
-      imgBtn.appendChild(el('span', 'zoom-hint', 'Tippen für Großansicht'));
+      imgBtn.appendChild(el('span', 'zoom-hint', 'Großansicht'));
       imgBtn.addEventListener('click', () => onOpenLightbox(ex.image, `${ex.name} · ${ex.defaultDose || ''}`));
       body.appendChild(imgBtn);
 
@@ -238,7 +331,6 @@ export function renderLibraryView({
       doseBar.appendChild(timerBtn);
       body.appendChild(doseBar);
 
-      // 3-teilige Struktur
       buildThreePartDetail(body, ex);
 
       // Logging direkt in der Bibliothek
@@ -261,7 +353,7 @@ export function renderLibraryView({
       const noteInput = document.createElement('input');
       noteInput.type = 'text';
       noteInput.maxLength = 500;
-      noteInput.placeholder = 'z. B. Achsel deutlich lockerer';
+      noteInput.placeholder = 'z. B. Locker in Hüfte & Schulter';
       noteInput.value = log.note || '';
       noteInput.addEventListener('change', () => {
         onSaveLog(ex.id, { note: noteInput.value.trim() });
@@ -275,14 +367,27 @@ export function renderLibraryView({
       const foot = el('div', 'ex-foot');
       const lastBox = el('div', 'last-entry');
       if (log.done && log.completedAt) {
-        lastBox.textContent = `Heute erledigt · ${formatDateTimeDE(log.completedAt)}`;
+        lastBox.textContent = `Heute · ${formatDateTimeDE(log.completedAt)}`;
       } else if (latest && latest.completedAt) {
-        lastBox.textContent = `Zuletzt: ${formatDateTimeDE(latest.completedAt)}${latest.load ? ` (${latest.load})` : ''}`;
+        lastBox.textContent = `Zuletzt: ${formatDateTimeDE(latest.completedAt)}`;
       } else {
-        lastBox.textContent = 'Noch kein Eintrag gespeichert';
+        lastBox.textContent = 'Offen';
       }
 
-      const doneBtn = el('button', `btn ${log.done ? 'btn-done' : 'btn-primary'} done-btn`, log.done ? 'Erledigt ✓' : 'Heute abhaken');
+      const actionsRow = el('div', 'lib-foot-actions');
+      if (isCustomInTarget) {
+        const remBtn = el('button', 'btn btn-danger btn-sm', `Aus Tag ${targetDay.dayNumber}`);
+        remBtn.type = 'button';
+        remBtn.addEventListener('click', () => onRemoveFromDay(targetDay.id, ex));
+        actionsRow.appendChild(remBtn);
+      } else if (!isInTargetDay) {
+        const addFootBtn = el('button', 'btn btn-secondary btn-sm', `+ Zu Tag ${targetDay.dayNumber}`);
+        addFootBtn.type = 'button';
+        addFootBtn.addEventListener('click', () => onAddToDay(targetDay.id, ex));
+        actionsRow.appendChild(addFootBtn);
+      }
+
+      const doneBtn = el('button', `btn ${log.done ? 'btn-done' : 'btn-primary'} btn-sm`, log.done ? 'Erledigt ✓' : 'Abhaken');
       doneBtn.type = 'button';
       doneBtn.setAttribute('aria-pressed', String(log.done));
       doneBtn.addEventListener('click', () => {
@@ -294,8 +399,10 @@ export function renderLibraryView({
         });
         onShowToast(nextDone ? `${ex.name} erledigt` : 'Haken entfernt');
       });
+      actionsRow.appendChild(doneBtn);
+
       foot.appendChild(lastBox);
-      foot.appendChild(doneBtn);
+      foot.appendChild(actionsRow);
       body.appendChild(foot);
 
       card.appendChild(body);

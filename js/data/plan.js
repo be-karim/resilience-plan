@@ -7,22 +7,26 @@ export const WARMUP_BLOCK = {
     {
       id: 'wu-beast-crab',
       label: 'Beast & Crab Switches (langsam, Schultern aktiv)',
-      detail: '60–90 Sek. ruhiges Wechseln ohne in die Schultern zu sacken.'
+      detail: '60–90 Sek. ruhiges Wechseln ohne in die Schultern zu sacken.',
+      image: './assets/exercises/af-beast-crab-switch.svg'
     },
     {
       id: 'wu-chest-open',
       label: 'Brust- & Lat-Öffnung an Türrahmen oder Stange',
-      detail: '45 Sek. pro Seite — schaltet die Außenrotation vorab frei.'
+      detail: '45 Sek. pro Seite — schaltet die Außenrotation vorab frei.',
+      image: './assets/exercises/doorway-pec-lat-stretch.svg'
     },
     {
       id: 'wu-wrists',
       label: 'Handgelenk-Pulses & Finger-Spannung (Turnen / Breaking)',
-      detail: '10× leicht vor/zurück + Faust-Öffner für Stütz & Balance.'
+      detail: '10× leicht vor/zurück + Faust-Öffner für Stütz & Balance.',
+      image: './assets/exercises/af-wrist-mobilization.svg'
     },
     {
       id: 'wu-breath',
       label: '5 ruhige Nasenatemzüge (4 Sek. ein / 6 Sek. aus)',
-      detail: 'Fährt Grundspannung runter, bevor die erste Übung startet.'
+      detail: 'Fährt Grundspannung runter, bevor die erste Übung startet.',
+      image: './assets/exercises/neuro-vagus-salamander.png'
     }
   ]
 };
@@ -34,7 +38,7 @@ export const LIBRARY_CATEGORIES = [
   { key: 'rotators', label: 'Außen- & Innenrotation', description: 'Klassisch & athletische Alternativen zur Auswahl' },
   { key: 'lat-axilla', label: 'Lat & Achsel', description: 'Durchblutung, Teres major, Subscapularis & Serratus' },
   { key: 'posterior-hip', label: 'Hintere Kette & Hüfte', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
-  { key: 'gym-break-budokon', label: 'Turnen, Breaking & Budokon', description: 'Barren, Ringe, Balance, Seitkette & Flows' },
+  { key: 'gym-break-budokon', label: 'Animal Flow, Budokon & Turnen', description: 'Animal Movements, Barren, Ringe, Balance & Flows' },
   { key: 'daily-stretch', label: 'Alltag & Büro', description: 'Ohne Equipment in 60–90 Sek. zwischendurch' },
   { key: 'neuro-reset', label: 'Nervensystem & Glides', description: 'Sanfte Nerve Glides & Vagus-Down-Regulation' }
 ];
@@ -1299,6 +1303,113 @@ export const EXTRA_LIBRARY_EXERCISES = [
       'Auch super vor einem Lauf oder barfuß im Flur.',
       'Typischer Fehler: Ferse abheben oder das Knie nach innen wegkippen lassen.'
     ]
+  },
+
+  // 5 Animal-Flow-Bewegungen (auch im Warm-up genutzt)
+  {
+    id: 'af-beast-crab-switch',
+    name: 'Loaded Beast & Crab Switch',
+    sourceLabel: 'Animal Flow',
+    image: './assets/exercises/af-beast-crab-switch.svg',
+    tags: ['Animal Flow', 'Ganzkörper'],
+    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators'],
+    defaultDose: '60–90 Sek. ruhige Wechsel',
+    timerSeconds: 60,
+    timerType: 'hold',
+    execution: [
+      'Im Loaded Beast starten: Knie schweben knapp über der Matte, Hände wie Schraubdeckel leicht nach außen drehen.',
+      'Langsam über ein Bein in den offenen Crab-Stütz drehen (Brust zeigt nach oben, Finger leicht nach außen-hinten).',
+      'Hüfte bleibt kontrolliert knapp über dem Boden, fließend zurück in den Beast wechseln.'
+    ],
+    benefit: 'Weckt Core, Schulter-Außenrotation, Hüftmobilität und Koordination in einer einzigen fließenden Bewegung.',
+    hints: [
+      'Hände aktiv in den Boden schrauben — schützt Bizepssehne & Ellbogen.',
+      'Typischer Fehler: In die Schultern einsinken oder die Knie zu hoch ziehen.'
+    ]
+  },
+  {
+    id: 'af-wrist-mobilization',
+    name: 'Animal Flow Wrist Conditioning',
+    sourceLabel: 'Animal Flow',
+    image: './assets/exercises/af-wrist-mobilization.svg',
+    tags: ['Handgelenke', 'Animal Flow'],
+    libraryCategories: ['gym-break-budokon', 'biceps-elbow', 'daily-stretch'],
+    defaultDose: '10× Palm Pulses + 30s Belastung',
+    timerSeconds: 40,
+    timerType: 'hold',
+    execution: [
+      'Im Vierfüßlerstand Finger weit spreizen und sanft in den Boden krallen.',
+      'Gewicht leicht nach vorn über die Fingerknöchel verlagern und die Handballen kontrolliert 1 cm abheben.',
+      'Langsam absenken und 10× ruhig pulsen; anschließend kurz auf den Handrücken gegen-entlasten.'
+    ],
+    benefit: 'Macht Handgelenke und Unterarme robust für Animal Flow, Budokon, Handstand, Barren und Breaking-Freezes.',
+    hints: [
+      'Mit wenig Druck starten (Knie nah unter der Hüfte).',
+      'Typischer Fehler: Die Ellbogen anbeugen statt den Arm gestreckt zu lassen.'
+    ]
+  },
+  {
+    id: 'af-ape-reach',
+    name: 'Deep Ape Reach (Hüfte & BWS)',
+    sourceLabel: 'Animal Flow',
+    image: './assets/exercises/af-ape-reach.svg',
+    tags: ['Animal Flow', 'Hüftöffnung'],
+    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'rotators', 'lat-axilla'],
+    defaultDose: '6–8× langsam mit Atmung',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'In die tiefe Ape-Hocke sinken (Fersen flach, Knie nach außen, Rücken vorn eingerollt).',
+      'Mit dem Einatmen Brust weit öffnen und beide Arme gestreckt nach hinten-außen drehen (Daumen hoch).',
+      'Ausatmend wieder geschmeidig nach vorn einrollen — zwischen den Schulterblättern lang werden.'
+    ],
+    benefit: 'Verbindet tiefe Hüftöffnung, Brustwirbelsäulen-Beweglichkeit und aktive Außenrotation in einem Warm-up-Flow.',
+    hints: [
+      'Wenn die Fersen abheben, ein gefaltetes Handtuch darunter legen.',
+      'Typischer Fehler: Schultern nach oben ziehen statt Brustbein nach vorn-oben zu heben.'
+    ]
+  },
+  {
+    id: 'af-underswitch',
+    name: 'Underswitch (Beast ↔ Crab)',
+    sourceLabel: 'Animal Flow',
+    image: './assets/exercises/af-underswitch.svg',
+    tags: ['Animal Flow', 'Rotation'],
+    libraryCategories: ['gym-break-budokon', 'posterior-hip'],
+    defaultDose: '2 × 4–6 / Seite',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Aus dem schwebenden Beast ein Bein und die diagonale Hand leicht vom Boden lösen.',
+      'Das Bein eng unter dem Körper durchfädeln, während sich die Hüfte kontrolliert in den Crab aufdreht.',
+      'Leise landen, kurz stabilisieren und denselben Weg flüssig zurückdrehen.'
+    ],
+    benefit: 'Trainiert diagonale Rumpfstabilität, Hüftkontrolle und Stütz-Kraft — direkter Transfer zu Budokon & Breaking-Footwork.',
+    hints: [
+      'Je langsamer und leiser du wechselst, desto stärker der Trainingsreiz.',
+      'Typischer Fehler: Mit Schwung über den Standfuß hüpfen statt sauber auf dem Ballen zu pivotieren.'
+    ]
+  },
+  {
+    id: 'af-front-step',
+    name: 'Front Step (Loaded Beast → Ausfallschritt)',
+    sourceLabel: 'Animal Flow',
+    image: './assets/exercises/af-front-step.svg',
+    tags: ['Animal Flow', 'Hüftbeuger'],
+    libraryCategories: ['gym-break-budokon', 'posterior-hip', 'shin-splints'],
+    defaultDose: '2 × 5 / Seite',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Aus dem tiefen Loaded Beast explosiv aber leise einen Fuß außen neben die gleichseitige Hand setzen.',
+      'Die Hand hebt dabei kurz vom Boden ab, der hintere Fuß bleibt aktiv auf den Zehen.',
+      '1 Sekunde im tiefen Athleten-Ausfallschritt öffnen, dann kontrolliert zurück in den Beast laden.'
+    ],
+    benefit: 'Dynamische Aktivierung von Hüftbeuger, Hüftstrecker und Sprunggelenk — geniales Warm-up vor Laufen & Kampfsport.',
+    hints: [
+      'Vorderer Fuß landet flach mit Knie sauber über dem Fuß.',
+      'Typischer Fehler: Zu kurz nach vorn treten oder den oberen Rücken rund hängen lassen.'
+    ]
   }
 ];
 
@@ -1354,11 +1465,13 @@ export const ALL_EXERCISES_MAP = (() => {
   return map;
 })();
 
-export function filterLibraryExercises({ category = 'all', query = '' } = {}) {
+export function filterLibraryExercises({ category = 'all', query = '', excludeIds = null } = {}) {
   const normCat = category || 'all';
   const normQuery = String(query || '').trim().toLowerCase();
+  const excluded = excludeIds instanceof Set ? excludeIds : Array.isArray(excludeIds) ? new Set(excludeIds) : null;
 
   return ALL_LIBRARY_EXERCISES.filter((ex) => {
+    if (excluded && excluded.has(ex.id)) return false;
     if (normCat !== 'all') {
       const cats = ex.libraryCategories || [];
       if (!cats.includes(normCat)) return false;
@@ -1376,6 +1489,38 @@ export function filterLibraryExercises({ category = 'all', query = '' } = {}) {
       .toLowerCase();
     return haystack.includes(normQuery);
   });
+}
+
+function buildFallbackModes(ex) {
+  const baseDose = ex.defaultDose || '3 × 30 Sek.';
+  return {
+    fresh: { dose: baseDose, tempo: 'Sauber & kontrolliert' },
+    medium: { dose: baseDose, tempo: 'Ruhiges Tempo, 2 Wdh. Reserve' },
+    full: { dose: '2 Sätze leicht / sanft', tempo: '4/6-Nasenatmung, kein Druck' }
+  };
+}
+
+/**
+ * Liefert alle Übungen eines Tages inkl. benutzerdefiniert hinzugefügter Zusatzübungen.
+ */
+export function getDayExercises(day, dayExtras = {}) {
+  if (!day) return [];
+  const base = day.exercises.map((ex) => ({ ...ex, isCustomAdded: false }));
+  const seen = new Set(base.map((ex) => ex.id));
+  const extraIds = Array.isArray(dayExtras?.[day.id]) ? dayExtras[day.id] : [];
+
+  for (const id of extraIds) {
+    if (seen.has(id)) continue;
+    const found = ALL_EXERCISES_MAP.get(id);
+    if (!found) continue;
+    seen.add(id);
+    base.push({
+      ...found,
+      modes: found.modes || buildFallbackModes(found),
+      isCustomAdded: true
+    });
+  }
+  return base;
 }
 
 export function resolveExerciseForReadiness(exercise, readinessKey = 'fresh') {

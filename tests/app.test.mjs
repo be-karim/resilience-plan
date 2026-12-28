@@ -11,6 +11,7 @@ import {
   PLAN_DAYS,
   WARMUP_BLOCK,
   filterLibraryExercises,
+  getDayExercises,
   resolveExerciseForReadiness
 } from '../js/data/plan.js';
 import { createEmptyState, validateImportedState } from '../js/storage/adapter.js';
@@ -28,11 +29,17 @@ function createMockStorage() {
   };
 }
 
-test('Plan & library integrity: 45 unique exercises, 3-part texts, all images > 5 KB', () => {
+test('Plan & library integrity: 50 unique exercises, warm-up images, 3-part texts', () => {
   assert.equal(PLAN_DAYS.length, 7, 'Must have 7 days');
   assert.equal(NEURO_RESET_EXERCISES.length, 3, 'Must have 3 neuro-reset exercises');
   assert.equal(WARMUP_BLOCK.steps.length, 4, 'Must have 4 warmup steps');
-  assert.equal(ALL_LIBRARY_EXERCISES.length, 45, 'Expected 45 unique library exercises');
+  assert.equal(ALL_LIBRARY_EXERCISES.length, 50, 'Expected 50 unique library exercises');
+
+  for (const step of WARMUP_BLOCK.steps) {
+    assert.ok(step.image && step.image.startsWith('./assets/exercises/'), `Warmup step ${step.id} needs image`);
+    const abs = path.join(rootDir, step.image.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(abs), `Missing warmup image: ${abs}`);
+  }
 
   const seenIds = new Set();
   const seenImages = new Set();
@@ -48,7 +55,7 @@ test('Plan & library integrity: 45 unique exercises, 3-part texts, all images > 
     seenImages.add(ex.image);
   }
 
-  assert.equal(seenImages.size, 45, 'Expected exactly 45 distinct exercise illustration paths');
+  assert.equal(seenImages.size, 50, 'Expected exactly 50 distinct exercise illustration paths');
 
   for (const rel of seenImages) {
     const abs = path.join(rootDir, rel.replace(/^\.\//, ''));
@@ -57,6 +64,23 @@ test('Plan & library integrity: 45 unique exercises, 3-part texts, all images > 
     const minBytes = rel.endsWith('.svg') ? 1000 : 5000;
     assert.ok(stat.size > minBytes, `Illustration file too small (${stat.size} bytes): ${abs}`);
   }
+});
+
+test('Library excludeIds and getDayExercises with custom extras work cleanly', () => {
+  const day1 = PLAN_DAYS[0];
+  const baseIds = new Set(day1.exercises.map((e) => e.id));
+  const filteredForDay1 = filterLibraryExercises({ excludeIds: baseIds });
+  assert.equal(filteredForDay1.length, 50 - day1.exercises.length);
+  for (const ex of filteredForDay1) {
+    assert.ok(!baseIds.has(ex.id), `Should have excluded ${ex.id}`);
+  }
+
+  const withExtra = getDayExercises(day1, { 'day-1': ['af-ape-reach', 'kb-b-stance-rdl'] });
+  assert.equal(withExtra.length, day1.exercises.length + 1, 'No duplicates allowed');
+  const ape = withExtra.find((e) => e.id === 'af-ape-reach');
+  assert.ok(ape && ape.isCustomAdded === true);
+  const resolvedApe = resolveExerciseForReadiness(ape, 'full');
+  assert.ok(resolvedApe.dose.length > 0 && resolvedApe.execution.length >= 2);
 });
 
 test('Library categories and filtering work accurately', () => {
@@ -109,6 +133,7 @@ test('LocalAdapter save/load/export/import roundtrip and strict error handling',
 
   const state = createEmptyState('day-4');
   state.theme = 'dark';
+  state.dayExtras['day-1'] = ['af-ape-reach'];
   state.checkIns['2026-12-28'] = {
     readiness: 'full',
     tags: ['Lauf', 'Kampfsport'],
@@ -146,6 +171,13 @@ test('LocalAdapter save/load/export/import roundtrip and strict error handling',
 
   const imported = adapter.importJSON(exported);
   assert.equal(imported.checkIns['2026-12-28'].neuroDone[0], 'neuro-sciatic-glide');
+  assert.deepEqual(imported.dayExtras['day-1'], ['af-ape-reach']);
+
+  // Rückwärtskompatibilität: Backup ohne dayExtras wird sauber akzeptiert
+  const legacy = JSON.parse(exported);
+  delete legacy.dayExtras;
+  const legacyValidated = validateImportedState(legacy);
+  assert.deepEqual(legacyValidated.dayExtras, {});
 
   assert.throws(() => adapter.importJSON(''), /leer/);
   assert.throws(() => adapter.importJSON('{broken'), /gültiges JSON/);
