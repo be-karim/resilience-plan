@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resilience-plan-v5';
+const CACHE_NAME = 'resilience-plan-v6';
 
 const APP_SHELL = [
   './',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './js/storage/adapter.js',
   './js/storage/localAdapter.js',
   './js/components/timer.js',
+  './js/components/haptics.js',
   './js/components/progress.js',
   './js/components/library.js',
   './js/components/reset.js',

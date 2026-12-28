@@ -653,13 +653,13 @@ label.file-btn {
 .ex-head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 .swap-action-btn {
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: 40px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -709,13 +709,13 @@ label.file-btn {
 }
 
 .remove-custom-btn {
-  min-height: 36px;
-  padding: 0 10px;
+  min-height: 40px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -1948,6 +1948,7 @@ label.file-btn {
   font-size: 0.88rem;
   font-weight: 600;
   z-index: 90;
+  pointer-events: none;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -2017,5 +2018,118 @@ label.file-btn {
 
   .toast {
     bottom: 24px;
+  }
+}
+
+/* Haptisches / taktiles Touch-Gefühl & sanfte Mikro-Animationen */
+button,
+input,
+select,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+.btn,
+.tab-item,
+.nav-btn,
+.ampel-btn,
+.tag-chip,
+.cat-chip,
+.seg-btn,
+.day-pill,
+.mode-pill-bar,
+.drawer-pill,
+.quick-add-btn,
+.swap-action-btn,
+.remove-custom-btn,
+.add-day-exercise-btn,
+.theme-btn,
+.warmup-thumb-btn,
+.ex-image-btn,
+.library-card-head {
+  transition:
+    transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.btn:active,
+.tab-item:active,
+.nav-btn:active,
+.ampel-btn:active,
+.tag-chip:active,
+.cat-chip:active,
+.seg-btn:active,
+.day-pill:active,
+.mode-pill-bar:active,
+.drawer-pill:active,
+.quick-add-btn:active,
+.swap-action-btn:active,
+.remove-custom-btn:active,
+.add-day-exercise-btn:active,
+.theme-btn:active,
+.warmup-thumb-btn:active,
+.ex-image-btn:active,
+.library-card-head:active {
+  transform: scale(0.965);
+}
+
+@keyframes reveal-panel {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-done {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+.three-part-wrap,
+.drawer-log-grid,
+.library-card-body,
+main > div:not([hidden]) {
+  animation: reveal-panel 160ms ease-out;
+}
+
+.btn-done {
+  animation: pop-done 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .three-part-wrap,
+  .drawer-log-grid,
+  .library-card-body,
+  main > div:not([hidden]),
+  .btn-done {
+    animation: none;
+  }
+  .btn:active,
+  .tab-item:active,
+  .nav-btn:active,
+  .ampel-btn:active,
+  .tag-chip:active,
+  .cat-chip:active,
+  .seg-btn:active,
+  .day-pill:active,
+  .mode-pill-bar:active,
+  .drawer-pill:active,
+  .quick-add-btn:active,
+  .swap-action-btn:active,
+  .remove-custom-btn:active,
+  .add-day-exercise-btn:active,
+  .theme-btn:active,
+  .warmup-thumb-btn:active,
+  .ex-image-btn:active,
+  .library-card-head:active {
+    transform: none;
   }
 }

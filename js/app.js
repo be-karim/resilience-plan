@@ -12,6 +12,7 @@ import { createTimerController } from './components/timer.js';
 import { formatDateTimeDE, renderProgressPanel } from './components/progress.js';
 import { buildThreePartDetail, renderLibraryView } from './components/library.js';
 import { renderResetView } from './components/reset.js';
+import { hapticSoft, hapticSuccess, hapticTap } from './components/haptics.js';
 
 const TAB_HASH = {
   today: '#heute',
@@ -42,6 +43,7 @@ let warmupOpen = false;
 let storageNotice = loadResult.warning || '';
 let toastTimer = null;
 let modalHistoryDepth = 0;
+let shouldCenterDayPill = true;
 
 // Progressive-Disclosure-Zustände (bleiben während der Sitzung erhalten)
 const openGuideIds = new Set();
@@ -115,6 +117,10 @@ function applyTheme(theme) {
   } else {
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = prefersDark ? 'dark' : 'light';
+  }
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', root.dataset.theme === 'dark' ? '#111618' : '#F6F4EF');
   }
   const btn = document.getElementById('theme-toggle');
   if (btn) {
@@ -269,6 +275,7 @@ function addExerciseToDay(dayId, ex) {
   }
   persistState();
   const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  hapticSuccess();
   showToast(`„${ex.name}“ zu Tag ${dayObj ? dayObj.dayNumber : ''} hinzugefügt`);
 }
 
@@ -319,6 +326,7 @@ function replaceExerciseInDay(dayId, oldId, oldName, newEx) {
   libraryState.swapTarget = null;
   libraryState.category = 'all';
   libraryState.query = '';
+  hapticSuccess();
   showToast(`Getauscht: „${newEx.name}“ statt „${oldName}“`);
   switchTab('today');
 }
@@ -395,6 +403,7 @@ function getLatestEntryDisplay(exId) {
 function switchTab(nextTab, { pushHistory = true } = {}) {
   if (!TAB_HASH[nextTab]) return;
   if (pushHistory && nextTab !== activeTab) {
+    hapticSoft();
     try {
       window.history.pushState({ tab: nextTab }, '', TAB_HASH[nextTab]);
     } catch {
@@ -402,6 +411,7 @@ function switchTab(nextTab, { pushHistory = true } = {}) {
     }
   }
   activeTab = nextTab;
+  if (nextTab === 'today') shouldCenterDayPill = true;
   render();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -413,7 +423,9 @@ function selectDayByOffset(delta) {
   if (nextIdx < 0 || nextIdx >= PLAN_DAYS.length) return;
   const target = PLAN_DAYS[nextIdx];
   state.selectedDayId = target.id;
+  shouldCenterDayPill = true;
   persistState();
+  hapticTap();
   render();
   showToast(`Tag ${target.dayNumber}: ${target.title}`);
 }
@@ -503,6 +515,8 @@ function renderTodayView(container) {
     pill.addEventListener('click', () => {
       state.selectedDayId = day.id;
       libraryState.targetDayId = day.id;
+      shouldCenterDayPill = true;
+      hapticSoft();
       persistState();
       render();
     });
@@ -512,9 +526,13 @@ function renderTodayView(container) {
   dayNavWrap.appendChild(dayStrip);
   container.appendChild(dayNavWrap);
 
-  if (activePillEl) {
+  // NUR beim echten Tag- oder Tab-Wechsel zentrieren — verhindert Scroll-Springen beim Öffnen von Drawern/Abhaken!
+  if (shouldCenterDayPill && activePillEl) {
+    shouldCenterDayPill = false;
     window.requestAnimationFrame(() => {
-      activePillEl.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+      const targetLeft =
+        activePillEl.offsetLeft - dayNavWrap.clientWidth / 2 + activePillEl.clientWidth / 2;
+      dayNavWrap.scrollLeft = Math.max(0, targetLeft);
     });
   }
 
@@ -695,6 +713,7 @@ function renderTodayView(container) {
     guideBtn.type = 'button';
     guideBtn.setAttribute('aria-expanded', String(guideOpen));
     guideBtn.addEventListener('click', () => {
+      hapticSoft();
       if (guideOpen) openGuideIds.delete(rawEx.id);
       else openGuideIds.add(rawEx.id);
       render();
@@ -710,6 +729,7 @@ function renderTodayView(container) {
     logBtn.type = 'button';
     logBtn.setAttribute('aria-expanded', String(logOpen));
     logBtn.addEventListener('click', () => {
+      hapticSoft();
       if (logOpen) openLogIds.delete(rawEx.id);
       else openLogIds.add(rawEx.id);
       render();
@@ -784,6 +804,8 @@ function renderTodayView(container) {
         load: loadInput ? loadInput.value.trim() : loadVal,
         note: noteInput ? noteInput.value.trim() : noteVal
       });
+      if (nextDone) hapticSuccess();
+      else hapticSoft();
       render();
       showToast(nextDone ? `${resolved.displayName} erledigt` : 'Haken entfernt');
     });
@@ -967,6 +989,7 @@ function mountReset() {
       ci.readiness = key;
       ci.updatedAt = new Date().toISOString();
       persistState();
+      hapticTap();
       updateNavUI();
       mountReset();
       showToast(key === 'full' ? 'Reset-Modus aktiv — „Heute“ ist angepasst.' : `Modus gesetzt: ${label}`);
@@ -976,6 +999,7 @@ function mountReset() {
       ci.tendonStatus = key;
       ci.updatedAt = new Date().toISOString();
       persistState();
+      hapticTap();
       mountReset();
       showToast(key ? `Sehnen-Check: ${label}` : 'Sehnen-Check gelöscht');
     },
@@ -986,9 +1010,11 @@ function mountReset() {
       else ci.tags.push(tag);
       ci.updatedAt = new Date().toISOString();
       persistState();
+      hapticSoft();
       mountReset();
     },
     onToggleNeuroOpen: (id) => {
+      hapticSoft();
       if (openNeuroIds.has(id)) openNeuroIds.delete(id);
       else openNeuroIds.add(id);
       mountReset();
@@ -998,9 +1024,11 @@ function mountReset() {
       if (wasDone) {
         ci.neuroDone = ci.neuroDone.filter((id) => id !== nr.id);
         saveExerciseLog(nr.id, { done: false });
+        hapticSoft();
       } else {
         ci.neuroDone.push(nr.id);
         saveExerciseLog(nr.id, { done: true, load: 'Neuro-Slider sanft', note: '' });
+        hapticSuccess();
       }
       ci.updatedAt = new Date().toISOString();
       persistState();

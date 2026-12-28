@@ -1,3 +1,5 @@
+import { hapticSuccess, hapticTap } from './haptics.js';
+
 export function formatSeconds(total) {
   const safe = Math.max(0, Math.floor(total));
   const m = Math.floor(safe / 60);
@@ -100,6 +102,7 @@ export function createTimerController({ modalEl, onClose } = {}) {
       remaining = 0;
       breathElapsed += 1;
       stopLoop();
+      hapticSuccess();
       playBeep(440, 0.35);
       window.setTimeout(() => playBeep(587.33, 0.45), 180);
       updateUI();
@@ -126,6 +129,7 @@ export function createTimerController({ modalEl, onClose } = {}) {
       breathElapsed = 0;
     }
     running = true;
+    hapticTap();
     playBeep(523.25, 0.12);
     intervalId = window.setInterval(tick, 1000);
     updateUI();
