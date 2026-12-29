@@ -1,26 +1,32 @@
 export const WARMUP_BLOCK = {
   id: 'animal-flow-warmup',
   title: 'Animal-Flow Warm-up',
-  duration: '5 Min.',
+  duration: '5–6 Min.',
   tip: 'Im Beast/Crab-Stütz die Hände wie Schraubdeckel leicht nach außen in den Boden drehen (Ellbogenbeugen zeigen nach vorn) — entlastet Bizepssehne & Ellbogen sofort.',
   steps: [
     {
       id: 'wu-beast-crab',
       label: 'Beast & Crab Switches (langsam, Schultern aktiv)',
       detail: '60–90 Sek. ruhiges Wechseln ohne in die Schultern zu sacken.',
-      image: './assets/exercises/af-beast-crab-switch.svg'
+      image: './assets/exercises/af-beast-crab-switch.jpg'
+    },
+    {
+      id: 'wu-hip-cars',
+      label: 'Hip CARs im Vierfüßler (Hüft-Entroster)',
+      detail: '3 sehr langsame 360°-Kreise je Richtung/Seite — Rücken bleibt komplett ruhig.',
+      image: './assets/exercises/hip-cars-quadruped.jpg'
     },
     {
       id: 'wu-chest-open',
       label: 'Brust- & Lat-Öffnung an Türrahmen oder Stange',
       detail: '45 Sek. pro Seite — schaltet die Außenrotation vorab frei.',
-      image: './assets/exercises/doorway-pec-lat-stretch.svg'
+      image: './assets/exercises/doorway-pec-lat-stretch.jpg'
     },
     {
       id: 'wu-wrists',
       label: 'Handgelenk-Pulses & Finger-Spannung (Turnen / Breaking)',
       detail: '10× leicht vor/zurück + Faust-Öffner für Stütz & Balance.',
-      image: './assets/exercises/af-wrist-mobilization.svg'
+      image: './assets/exercises/af-wrist-mobilization.jpg'
     },
     {
       id: 'wu-breath',
@@ -38,7 +44,7 @@ export const TENDON_STATUS_LEVELS = [
 ];
 
 export const LIBRARY_CATEGORIES = [
-  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (55 Übungen)' },
+  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (56 Übungen)' },
   { key: 'shin-splints', label: 'Shin Splints & 50 km', description: 'Schienbein, Soleus, Achillessehne & Sprunggelenk' },
   { key: 'shoulder-elbow', label: 'Schulter, Bizeps & Achsel', description: 'Rotatoren, Bizepssehne, Ellbogen, Lat & Achsel' },
   { key: 'posterior-hip', label: 'Hüfte & Hintere Kette', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
@@ -1053,7 +1059,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'club-kb-shield-cast',
     name: 'Bottoms-Up KB 90/90 Press',
     sourceLabel: 'Rotatoren-Alternative',
-    image: './assets/exercises/club-kb-shield-cast.svg',
+    image: './assets/exercises/club-kb-shield-cast.jpg',
     tags: ['Außenrotation', 'Griffkraft'],
     libraryCategories: ['shoulder-elbow'],
     defaultDose: '3 × 5–6 / Seite (leicht)',
@@ -1074,7 +1080,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'band-pull-apart-er',
     name: 'Band Pull-Apart (No-Money-Drill)',
     sourceLabel: 'Rotatoren-Alternative',
-    image: './assets/exercises/band-pull-apart-er.svg',
+    image: './assets/exercises/band-pull-apart-er.jpg',
     tags: ['Außenrotation', 'Band'],
     libraryCategories: ['shoulder-elbow', 'daily-reset'],
     defaultDose: '3 × 12–15 Wdh.',
@@ -1095,7 +1101,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'wall-slide-foam-roller',
     name: 'Wall Slides mit Foam Roller',
     sourceLabel: 'Rotatoren-Alternative',
-    image: './assets/exercises/wall-slide-foam-roller.svg',
+    image: './assets/exercises/wall-slide-foam-roller.jpg',
     tags: ['Serratus', 'Außenrotation'],
     libraryCategories: ['shoulder-elbow', 'daily-reset'],
     defaultDose: '3 × 8–10 Wdh.',
@@ -1116,7 +1122,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'sleeper-stretch-pails',
     name: 'Sanfter Sleeper-Stretch (Innenrotation)',
     sourceLabel: 'Rotatoren-Alternative',
-    image: './assets/exercises/sleeper-stretch-pails.svg',
+    image: './assets/exercises/sleeper-stretch-pails.jpg',
     tags: ['Innenrotation', 'Schulterkapsel'],
     libraryCategories: ['shoulder-elbow'],
     defaultDose: '2 × 45 Sek. / Seite',
@@ -1137,7 +1143,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'seated-kb-ext-rot',
     name: 'Knie-gestützte Außenrotation (Poliquin)',
     sourceLabel: 'Rotatoren-Alternative',
-    image: './assets/exercises/seated-kb-ext-rot.svg',
+    image: './assets/exercises/seated-kb-ext-rot.jpg',
     tags: ['Außenrotation', 'Präzision'],
     libraryCategories: ['shoulder-elbow'],
     defaultDose: '3 × 10–12 / Seite',
@@ -1160,7 +1166,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'lat-prayer-stretch',
     name: 'Kniender Lat- & Achsel-Stretch',
     sourceLabel: 'Lat & Achsel',
-    image: './assets/exercises/lat-prayer-stretch.svg',
+    image: './assets/exercises/lat-prayer-stretch.jpg',
     tags: ['Latissimus', 'Achsel'],
     libraryCategories: ['shoulder-elbow'],
     defaultDose: '2–3 × 45 Sek.',
@@ -1181,7 +1187,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'lat-ball-release-sweep',
     name: 'Lat-/Achsel-Release mit Arm-Sweep',
     sourceLabel: 'Lat & Achsel',
-    image: './assets/exercises/lat-ball-release-sweep.svg',
+    image: './assets/exercises/lat-ball-release-sweep.jpg',
     tags: ['Durchblutung', 'Achsel'],
     libraryCategories: ['shoulder-elbow'],
     defaultDose: '60–90 Sek. / Seite',
@@ -1202,7 +1208,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'scapula-pushup-serratus',
     name: 'Serratus / Scapula Push-Ups',
     sourceLabel: 'Lat & Achsel',
-    image: './assets/exercises/scapula-pushup-serratus.svg',
+    image: './assets/exercises/scapula-pushup-serratus.jpg',
     tags: ['Serratus', 'Schulterblatt'],
     libraryCategories: ['shoulder-elbow', 'animal-gym'],
     defaultDose: '3 × 10–12 Wdh.',
@@ -1225,7 +1231,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'doorway-pec-lat-stretch',
     name: 'Türrahmen-Öffner (Brust & Achsel)',
     sourceLabel: 'Alltag / Büro',
-    image: './assets/exercises/doorway-pec-lat-stretch.svg',
+    image: './assets/exercises/doorway-pec-lat-stretch.jpg',
     tags: ['Alltag', 'Bizepssehne'],
     libraryCategories: ['daily-reset', 'shoulder-elbow'],
     defaultDose: '45 Sek. / Seite (2× täglich)',
@@ -1246,7 +1252,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'standing-couch-hip-opener',
     name: 'Stehender Büro-Hüftbeuger- & Seit-Stretch',
     sourceLabel: 'Alltag / Büro',
-    image: './assets/exercises/standing-couch-hip-opener.svg',
+    image: './assets/exercises/standing-couch-hip-opener.jpg',
     tags: ['Alltag', 'Hüftbeuger'],
     libraryCategories: ['daily-reset', 'posterior-hip'],
     defaultDose: '30–45 Sek. / Seite',
@@ -1267,7 +1273,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'desk-hamstring-nerve-glide',
     name: 'Schreibtisch-Kante: Hintere Kette & Wippen',
     sourceLabel: 'Alltag / Büro',
-    image: './assets/exercises/desk-hamstring-nerve-glide.svg',
+    image: './assets/exercises/desk-hamstring-nerve-glide.jpg',
     tags: ['Alltag', 'Hamstrings'],
     libraryCategories: ['daily-reset', 'posterior-hip'],
     defaultDose: '10× Wippen / Seite',
@@ -1290,7 +1296,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'bent-knee-wall-calf-stretch',
     name: 'Knee-to-Wall Sprunggelenk-Mobilisation',
     sourceLabel: 'Shin Splints',
-    image: './assets/exercises/bent-knee-wall-calf-stretch.svg',
+    image: './assets/exercises/bent-knee-wall-calf-stretch.jpg',
     tags: ['Sprunggelenk', 'Soleus'],
     libraryCategories: ['shin-splints', 'daily-reset'],
     defaultDose: '10× sanft / Seite',
@@ -1313,7 +1319,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'af-beast-crab-switch',
     name: 'Loaded Beast & Crab Switch',
     sourceLabel: 'Animal Flow',
-    image: './assets/exercises/af-beast-crab-switch.svg',
+    image: './assets/exercises/af-beast-crab-switch.jpg',
     tags: ['Animal Flow', 'Ganzkörper'],
     libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '60–90 Sek. ruhige Wechsel',
@@ -1334,7 +1340,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'af-wrist-mobilization',
     name: 'Animal Flow Wrist Conditioning',
     sourceLabel: 'Animal Flow',
-    image: './assets/exercises/af-wrist-mobilization.svg',
+    image: './assets/exercises/af-wrist-mobilization.jpg',
     tags: ['Handgelenke', 'Animal Flow'],
     libraryCategories: ['animal-gym', 'shoulder-elbow'],
     defaultDose: '10× Palm Pulses + 30s Belastung',
@@ -1355,7 +1361,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'af-ape-reach',
     name: 'Deep Ape Reach (Hüfte & BWS)',
     sourceLabel: 'Animal Flow',
-    image: './assets/exercises/af-ape-reach.svg',
+    image: './assets/exercises/af-ape-reach.jpg',
     tags: ['Animal Flow', 'Hüftöffnung'],
     libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '6–8× langsam mit Atmung',
@@ -1376,7 +1382,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'af-underswitch',
     name: 'Underswitch (Beast ↔ Crab)',
     sourceLabel: 'Animal Flow',
-    image: './assets/exercises/af-underswitch.svg',
+    image: './assets/exercises/af-underswitch.jpg',
     tags: ['Animal Flow', 'Rotation'],
     libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '2 × 4–6 / Seite',
@@ -1397,7 +1403,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'af-front-step',
     name: 'Front Step (Loaded Beast → Ausfallschritt)',
     sourceLabel: 'Animal Flow',
-    image: './assets/exercises/af-front-step.svg',
+    image: './assets/exercises/af-front-step.jpg',
     tags: ['Animal Flow', 'Hüftbeuger'],
     libraryCategories: ['animal-gym', 'posterior-hip'],
     defaultDose: '2 × 5 / Seite',
@@ -1420,7 +1426,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'spiderman-pushup',
     name: 'Spider-Man Push-Ups',
     sourceLabel: 'Kraft & Flow',
-    image: './assets/exercises/spiderman-pushup.svg',
+    image: './assets/exercises/spiderman-pushup.jpg',
     tags: ['Push-Up', 'Core'],
     libraryCategories: ['animal-gym', 'shoulder-elbow'],
     defaultDose: '3 × 6–8 / Seite',
@@ -1441,7 +1447,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'farmers-walk-bilateral',
     name: "Farmer's Walk (beidseitig)",
     sourceLabel: 'Kraft & Carry',
-    image: './assets/exercises/farmers-walk-bilateral.svg',
+    image: './assets/exercises/farmers-walk-bilateral.jpg',
     tags: ['Griffkraft', 'Haltung'],
     libraryCategories: ['posterior-hip', 'shoulder-elbow'],
     defaultDose: '3 × 30–40 m',
@@ -1462,7 +1468,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'parallel-bar-pullup',
     name: 'Parallel-Bar Pull-Ups (Neutralgriff)',
     sourceLabel: 'Kraft & Turnen',
-    image: './assets/exercises/parallel-bar-pullup.svg',
+    image: './assets/exercises/parallel-bar-pullup.jpg',
     tags: ['Klimmzug', 'Neutralgriff'],
     libraryCategories: ['shoulder-elbow', 'animal-gym'],
     defaultDose: '3 × 4–6 (saubere Technik)',
@@ -1483,7 +1489,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'box-elevated-cossack',
     name: 'Box-Elevated Cossack Squat',
     sourceLabel: 'Hüfte & Kraft',
-    image: './assets/exercises/box-elevated-cossack.svg',
+    image: './assets/exercises/box-elevated-cossack.jpg',
     tags: ['Adduktoren', 'Beinachse'],
     libraryCategories: ['posterior-hip', 'animal-gym'],
     defaultDose: '3 × 6 / Seite',
@@ -1504,7 +1510,7 @@ export const EXTRA_LIBRARY_EXERCISES = [
     id: 'explosive-pushup-jumps',
     name: 'Explosive Push-Up Jumps (Plyo)',
     sourceLabel: 'Power / Plyo',
-    image: './assets/exercises/explosive-pushup-jumps.svg',
+    image: './assets/exercises/explosive-pushup-jumps.jpg',
     tags: ['Explosivität', 'Oberkörper'],
     libraryCategories: ['animal-gym', 'shoulder-elbow'],
     defaultDose: '3 × 3–5 Wdh. (90s Pause)',
@@ -1519,6 +1525,29 @@ export const EXTRA_LIBRARY_EXERCISES = [
     hints: [
       'Wichtig bei steifer Bizepssehne/Ellbogen: nicht „die ganze Zeit“ bis zur Erschöpfung springen! Kurze frische Sätze (3–5 Wdh.) oder Hände auf Box erhöht.',
       'Typischer Fehler: Auf müde Arme hart mit gestreckten Ellbogen aufschlagen — das überlastet Ellbogen, Handgelenke & Nervensystem.'
+    ]
+  },
+
+  // Hüft-Mobilität / Gelenkschmiere
+  {
+    id: 'hip-cars-quadruped',
+    name: 'Hip CARs im Vierfüßler',
+    sourceLabel: 'Hüft-Mobilität',
+    image: './assets/exercises/hip-cars-quadruped.jpg',
+    tags: ['Hüftkapsel', 'Rotation'],
+    libraryCategories: ['posterior-hip', 'animal-gym'],
+    defaultDose: '3 sehr langsame 360°-Kreise / Richtung & Seite',
+    timerSeconds: 60,
+    timerType: 'hold',
+    execution: [
+      'Stabiler Vierfüßlerstand: Hände schrauben leicht nach außen in die Matte, Bauch fest, unterer Rücken komplett ruhig.',
+      'Ein Knie langsam maximal hoch zur Brust ziehen → weit zur Seite abspreizen → Ferse hochdrehen (Innenrotation) → gesteuert nach hinten-unten zurückführen.',
+      '3 extrem langsame 360°-Kreise vorwärts, dann 3 Kreise exakt rückwärts — erst danach Seite wechseln.'
+    ],
+    benefit: 'Verteilt Gelenkschmiere in der gesamten Hüftkapsel und „entrostet“ die tiefe Hüftrotation für geschmeidige Spider-Man Push-Ups, Kicks, Läufe und Animal Flow.',
+    hints: [
+      'Qualität schlägt Radius: lieber etwas kleiner kreisen als mit dem unteren Rücken oder Becken auszuweichen.',
+      'Typischer Fehler: Auf die Stand-Seite wegkippen, ins Hohlkreuz fallen oder die Kreise viel zu schnell durchziehen.'
     ]
   }
 ];

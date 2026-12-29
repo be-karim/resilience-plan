@@ -32,21 +32,21 @@ function createMockStorage() {
   };
 }
 
-test('Plan & asset integrity: 55 unique exercises, 33 JPEGs, 22 SVGs, 0 PNGs left', () => {
+test('Plan & asset integrity: 56 unique exercises, 56 uniform JPEGs, 0 SVGs, 0 PNGs left', () => {
   assert.equal(PLAN_DAYS.length, 7);
   assert.equal(NEURO_RESET_EXERCISES.length, 3);
-  assert.equal(WARMUP_BLOCK.steps.length, 4);
+  assert.equal(WARMUP_BLOCK.steps.length, 5);
   assert.equal(TENDON_STATUS_LEVELS.length, 3);
-  assert.equal(ALL_LIBRARY_EXERCISES.length, 55);
+  assert.equal(ALL_LIBRARY_EXERCISES.length, 56);
 
   const assetDir = path.join(rootDir, 'assets/exercises');
   const filesOnDisk = fs.readdirSync(assetDir);
   assert.equal(filesOnDisk.filter((f) => f.endsWith('.png')).length, 0, 'No uncompressed PNGs should remain');
-  assert.equal(filesOnDisk.filter((f) => f.endsWith('.jpg')).length, 33);
-  assert.equal(filesOnDisk.filter((f) => f.endsWith('.svg')).length, 22);
+  assert.equal(filesOnDisk.filter((f) => f.endsWith('.jpg')).length, 56);
+  assert.equal(filesOnDisk.filter((f) => f.endsWith('.svg')).length, 0, 'No exercise SVGs should remain');
 
   for (const step of WARMUP_BLOCK.steps) {
-    assert.ok(step.image && step.image.startsWith('./assets/exercises/'));
+    assert.ok(step.image && step.image.startsWith('./assets/exercises/') && step.image.endsWith('.jpg'));
     assert.ok(fs.existsSync(path.join(rootDir, step.image.replace(/^\.\//, ''))));
   }
 
@@ -63,13 +63,13 @@ test('Plan & asset integrity: 55 unique exercises, 33 JPEGs, 22 SVGs, 0 PNGs lef
     seenImages.add(ex.image);
   }
 
-  assert.equal(seenImages.size, 55);
+  assert.equal(seenImages.size, 56);
   for (const rel of seenImages) {
+    assert.ok(rel.endsWith('.jpg'), `Expected .jpg asset: ${rel}`);
     const abs = path.join(rootDir, rel.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(abs), `Missing asset: ${abs}`);
     const stat = fs.statSync(abs);
-    const minBytes = rel.endsWith('.svg') ? 1000 : 5000;
-    assert.ok(stat.size > minBytes, `Asset too small (${stat.size}): ${abs}`);
+    assert.ok(stat.size > 5000, `Asset too small (${stat.size}): ${abs}`);
   }
 });
 
@@ -94,10 +94,10 @@ test('6 crisp library categories, excludeIds, and swap/hide day exercises work c
   assert.equal(getHiddenBaseCount(day2, hidden), 1);
 
   const filteredOut = filterLibraryExercises({ excludeIds: new Set(swapped.map((e) => e.id)) });
-  assert.equal(filteredOut.length, 55 - swapped.length);
+  assert.equal(filteredOut.length, 56 - swapped.length);
 
-  // New session exercises searchable
-  for (const term of ['Spider-Man', 'Farmer', 'Parallel-Bar', 'Box-Elevated', 'Explosive']) {
+  // New session exercises & Hip CARs searchable
+  for (const term of ['Spider-Man', 'Farmer', 'Parallel-Bar', 'Box-Elevated', 'Explosive', 'Hip CARs']) {
     assert.ok(filterLibraryExercises({ query: term }).length >= 1, `Expected search match for ${term}`);
   }
 
