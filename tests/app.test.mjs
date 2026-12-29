@@ -14,6 +14,7 @@ import {
   filterLibraryExercises,
   getDayExercises,
   getHiddenBaseCount,
+  hasCustomDayOrder,
   resolveExerciseForReadiness
 } from '../js/data/plan.js';
 import { createEmptyState, validateImportedState } from '../js/storage/adapter.js';
@@ -31,18 +32,18 @@ function createMockStorage() {
   };
 }
 
-test('Plan & asset integrity: 50 unique exercises, 33 JPEGs, 17 SVGs, 0 PNGs left', () => {
+test('Plan & asset integrity: 55 unique exercises, 33 JPEGs, 22 SVGs, 0 PNGs left', () => {
   assert.equal(PLAN_DAYS.length, 7);
   assert.equal(NEURO_RESET_EXERCISES.length, 3);
   assert.equal(WARMUP_BLOCK.steps.length, 4);
   assert.equal(TENDON_STATUS_LEVELS.length, 3);
-  assert.equal(ALL_LIBRARY_EXERCISES.length, 50);
+  assert.equal(ALL_LIBRARY_EXERCISES.length, 55);
 
   const assetDir = path.join(rootDir, 'assets/exercises');
   const filesOnDisk = fs.readdirSync(assetDir);
   assert.equal(filesOnDisk.filter((f) => f.endsWith('.png')).length, 0, 'No uncompressed PNGs should remain');
   assert.equal(filesOnDisk.filter((f) => f.endsWith('.jpg')).length, 33);
-  assert.equal(filesOnDisk.filter((f) => f.endsWith('.svg')).length, 17);
+  assert.equal(filesOnDisk.filter((f) => f.endsWith('.svg')).length, 22);
 
   for (const step of WARMUP_BLOCK.steps) {
     assert.ok(step.image && step.image.startsWith('./assets/exercises/'));
@@ -62,7 +63,7 @@ test('Plan & asset integrity: 50 unique exercises, 33 JPEGs, 17 SVGs, 0 PNGs lef
     seenImages.add(ex.image);
   }
 
-  assert.equal(seenImages.size, 50);
+  assert.equal(seenImages.size, 55);
   for (const rel of seenImages) {
     const abs = path.join(rootDir, rel.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(abs), `Missing asset: ${abs}`);
@@ -93,7 +94,22 @@ test('6 crisp library categories, excludeIds, and swap/hide day exercises work c
   assert.equal(getHiddenBaseCount(day2, hidden), 1);
 
   const filteredOut = filterLibraryExercises({ excludeIds: new Set(swapped.map((e) => e.id)) });
-  assert.equal(filteredOut.length, 50 - swapped.length);
+  assert.equal(filteredOut.length, 55 - swapped.length);
+
+  // New session exercises searchable
+  for (const term of ['Spider-Man', 'Farmer', 'Parallel-Bar', 'Box-Elevated', 'Explosive']) {
+    assert.ok(filterLibraryExercises({ query: term }).length >= 1, `Expected search match for ${term}`);
+  }
+
+  // dayOrder sorting
+  const day1 = PLAN_DAYS[0];
+  const customOrder = { 'day-1': ['long-lever-bridge', 'kb-b-stance-rdl'] };
+  const ordered = getDayExercises(day1, {}, {}, customOrder);
+  assert.equal(ordered[0].id, 'long-lever-bridge');
+  assert.equal(ordered[1].id, 'kb-b-stance-rdl');
+  assert.equal(ordered.length, day1.exercises.length);
+  assert.equal(hasCustomDayOrder(day1, customOrder), true);
+  assert.equal(hasCustomDayOrder(day1, {}), false);
 });
 
 test('Readiness resolver adapts doses, jpg swap images, and 3-part texts', () => {
@@ -111,6 +127,7 @@ test('LocalAdapter persists dayHidden, dayExtras, tendonStatus & stays backward-
   const state = createEmptyState('day-2');
   state.dayHidden['day-2'] = ['sidelying-ext-rot'];
   state.dayExtras['day-2'] = ['club-kb-shield-cast'];
+  state.dayOrder['day-2'] = ['club-kb-shield-cast', 'kb-arm-bar'];
   state.checkIns['2026-12-28'] = {
     readiness: 'medium',
     tendonStatus: 'stiff',
@@ -124,14 +141,17 @@ test('LocalAdapter persists dayHidden, dayExtras, tendonStatus & stays backward-
   const reloaded = adapter.loadState().state;
   assert.deepEqual(reloaded.dayHidden['day-2'], ['sidelying-ext-rot']);
   assert.deepEqual(reloaded.dayExtras['day-2'], ['club-kb-shield-cast']);
+  assert.deepEqual(reloaded.dayOrder['day-2'], ['club-kb-shield-cast', 'kb-arm-bar']);
   assert.equal(reloaded.checkIns['2026-12-28'].tendonStatus, 'stiff');
 
-  // Legacy backup without dayHidden / tendonStatus
+  // Legacy backup without dayHidden / dayOrder / tendonStatus
   const legacy = JSON.parse(adapter.exportJSON(reloaded));
   delete legacy.dayHidden;
+  delete legacy.dayOrder;
   delete legacy.checkIns['2026-12-28'].tendonStatus;
   const migrated = validateImportedState(legacy);
   assert.deepEqual(migrated.dayHidden, {});
+  assert.deepEqual(migrated.dayOrder, {});
   assert.equal(migrated.checkIns['2026-12-28'].tendonStatus, '');
 
   assert.throws(() => adapter.importJSON('{broken'), /gültiges JSON/);

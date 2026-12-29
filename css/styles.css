@@ -637,6 +637,169 @@ label.file-btn {
   box-shadow: var(--shadow);
   min-width: 0;
   overflow: hidden;
+  scroll-margin-top: 78px;
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.exercise-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+
+/* Übungs-Sprungnavigation + Reihenfolge */
+.ex-jump-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.ex-jump-bar {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 0;
+  min-width: 0;
+}
+
+.ex-jump-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ex-jump-pill {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ex-jump-pill.is-done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--done-text);
+}
+
+.reorder-toggle-btn {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.reorder-toggle-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .reorder-toggle-btn.is-active {
+  color: #0e1416;
+}
+
+.reorder-panel {
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.reorder-hint {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.reorder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reorder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.reorder-row.is-dragging {
+  opacity: 0.65;
+  border-color: var(--accent);
+}
+
+.reorder-row.is-drop-target {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drag-handle {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.reorder-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reorder-arrows {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.reorder-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reorder-arrow-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
 }
 
 .exercise-card.is-done {

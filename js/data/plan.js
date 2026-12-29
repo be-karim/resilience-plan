@@ -38,7 +38,7 @@ export const TENDON_STATUS_LEVELS = [
 ];
 
 export const LIBRARY_CATEGORIES = [
-  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (50 Übungen)' },
+  { key: 'all', label: 'Alle', description: 'Komplette Sammlung (55 Übungen)' },
   { key: 'shin-splints', label: 'Shin Splints & 50 km', description: 'Schienbein, Soleus, Achillessehne & Sprunggelenk' },
   { key: 'shoulder-elbow', label: 'Schulter, Bizeps & Achsel', description: 'Rotatoren, Bizepssehne, Ellbogen, Lat & Achsel' },
   { key: 'posterior-hip', label: 'Hüfte & Hintere Kette', description: 'Hamstrings, Gesäß, Hüftbeuger & -strecker' },
@@ -1413,6 +1413,113 @@ export const EXTRA_LIBRARY_EXERCISES = [
       'Vorderer Fuß landet flach mit Knie sauber über dem Fuß.',
       'Typischer Fehler: Zu kurz nach vorn treten oder den oberen Rücken rund hängen lassen.'
     ]
+  },
+
+  // 5 Übungen aus deinem Training
+  {
+    id: 'spiderman-pushup',
+    name: 'Spider-Man Push-Ups',
+    sourceLabel: 'Kraft & Flow',
+    image: './assets/exercises/spiderman-pushup.svg',
+    tags: ['Push-Up', 'Core'],
+    libraryCategories: ['animal-gym', 'shoulder-elbow'],
+    defaultDose: '3 × 6–8 / Seite',
+    timerSeconds: 60,
+    timerType: 'rest',
+    execution: [
+      'Sauberer hoher Liegestütz, Hände leicht nach außen gedreht (Ellbogen zeigen ca. 45° schräg nach hinten).',
+      'Beim Absenken zieht ein Knie seitlich aktiv Richtung gleichseitigem Ellbogen.',
+      'Bein kontrolliert zurücksetzen während du dich kraftvoll nach oben drückst, dann Seite wechseln.'
+    ],
+    benefit: 'Verbindet Liegestütz-Kraft, seitliche Rumpfspannung, Hüftöffnung und Kampfsport-/Breaking-Koordination in einer Bewegung.',
+    hints: [
+      'Schultern tief halten und Becken ruhig auf einer Linie statt nach oben wegzuschieben.',
+      'Typischer Fehler: Ellbogen weit nach außen stellen (stresst Schulter & Bizepssehne).'
+    ]
+  },
+  {
+    id: 'farmers-walk-bilateral',
+    name: "Farmer's Walk (beidseitig)",
+    sourceLabel: 'Kraft & Carry',
+    image: './assets/exercises/farmers-walk-bilateral.svg',
+    tags: ['Griffkraft', 'Haltung'],
+    libraryCategories: ['posterior-hip', 'shoulder-elbow'],
+    defaultDose: '3 × 30–40 m',
+    timerSeconds: 45,
+    timerType: 'hold',
+    execution: [
+      'Zwei gleich schwere Hanteln oder Kettlebells links und rechts mit geradem Rücken aufheben.',
+      'Brust stolz, Schultern entspannt nach hinten-unten, Blick geradeaus.',
+      'Mit gleichmäßigen, ruhigen Schritten gehen und weiter durch die Nase atmen.'
+    ],
+    benefit: 'Baut symmetrische Griffkraft, oberen Rücken, Schulter-Zentrierung und Rumpfstabilität auf — perfekter Partner zum einseitigen Suitcase Carry.',
+    hints: [
+      'Last so wählen, dass die letzten 5 Meter sauber aufrecht bleiben ohne Vorbeugen.',
+      'Typischer Fehler: Schultern nach vorn fallen lassen oder die Luft anhalten.'
+    ]
+  },
+  {
+    id: 'parallel-bar-pullup',
+    name: 'Parallel-Bar Pull-Ups (Neutralgriff)',
+    sourceLabel: 'Kraft & Turnen',
+    image: './assets/exercises/parallel-bar-pullup.svg',
+    tags: ['Klimmzug', 'Neutralgriff'],
+    libraryCategories: ['shoulder-elbow', 'animal-gym'],
+    defaultDose: '3 × 4–6 (saubere Technik)',
+    timerSeconds: 90,
+    timerType: 'rest',
+    execution: [
+      'Im Parallel-/Neutralgriff (Handflächen zueinander) an den Griffen starten, Schultern aktiv nach unten ziehen.',
+      'Brust Richtung Griffe ziehen, Ellbogen eng nach unten führen — kein Schwung aus den Beinen.',
+      'Über 2–3 Sekunden kontrolliert zurück in den langen aktiven Hang absenken.'
+    ],
+    benefit: 'Die gelenkschonendste Klimmzug-Variante für Bizepssehne und Ellbogen — ideal für den Aufbau hin zu Ring-/Barren-Skills und Muscle-ups.',
+    hints: [
+      'Erst 3×6 mit Körpergewicht sauber & schmerzfrei beherrschen, bevor du Zusatzgewicht (erst 5–8 kg, dann 10 kg) ergänzt.',
+      'Typischer Fehler: Zu schweres Zusatzgewicht (z. B. 16 kg) — das reizt Bizepssehne & Nervensystem sofort.'
+    ]
+  },
+  {
+    id: 'box-elevated-cossack',
+    name: 'Box-Elevated Cossack Squat',
+    sourceLabel: 'Hüfte & Kraft',
+    image: './assets/exercises/box-elevated-cossack.svg',
+    tags: ['Adduktoren', 'Beinachse'],
+    libraryCategories: ['posterior-hip', 'animal-gym'],
+    defaultDose: '3 × 6 / Seite',
+    timerSeconds: 60,
+    timerType: 'rest',
+    execution: [
+      'Seitlich neben einer niedrigen Box stehen, ein Bein komplett gestreckt darauf ablegen.',
+      'Mit dem Standbein langsam tief in den Squat absenken — Ferse bleibt fest am Boden.',
+      'Oberkörper kontrolliert leicht nach vorn lehnen (Rücken gerade), aus der Ferse sauber hochdrücken.'
+    ],
+    benefit: 'Intensivere Dehnung & Kraft in Adduktoren, Hamstrings und Standbein-Gesäß — schützt Leiste & Knie bei Kicks und Trail-Läufen.',
+    hints: [
+      'Mit leichtem Gewicht starten (z. B. 4–8 kg vor der Brust) — erst die saubere Tiefe sichern.',
+      'Typischer Fehler: Standbein-Knie fällt nach innen oder der untere Rücken rundet ab.'
+    ]
+  },
+  {
+    id: 'explosive-pushup-jumps',
+    name: 'Explosive Push-Up Jumps (Plyo)',
+    sourceLabel: 'Power / Plyo',
+    image: './assets/exercises/explosive-pushup-jumps.svg',
+    tags: ['Explosivität', 'Oberkörper'],
+    libraryCategories: ['animal-gym', 'shoulder-elbow'],
+    defaultDose: '3 × 3–5 Wdh. (90s Pause)',
+    timerSeconds: 90,
+    timerType: 'rest',
+    execution: [
+      'Nur an frischen Tagen nach gründlichem Handgelenk-/Schulter-Warm-up starten (leicht erhöht an Box = gelenkschonender).',
+      'Kontrolliert tief absenken, dann maximal explosiv nach vorn-oben abdrücken.',
+      'Leise und federnd mit leicht gebeugten Ellbogen und festem Core landen — sofort stoppen, wenn Tempo abfällt.'
+    ],
+    benefit: 'Entwickelt explosive Oberkörper-Schnellkraft für Kampfsport-Stöße, Würfe und dynamische Breaking-/Turnen-Übergänge.',
+    hints: [
+      'Wichtig bei steifer Bizepssehne/Ellbogen: nicht „die ganze Zeit“ bis zur Erschöpfung springen! Kurze frische Sätze (3–5 Wdh.) oder Hände auf Box erhöht.',
+      'Typischer Fehler: Auf müde Arme hart mit gestreckten Ellbogen aufschlagen — das überlastet Ellbogen, Handgelenke & Nervensystem.'
+    ]
   }
 ];
 
@@ -1513,7 +1620,12 @@ export function getHiddenBaseCount(day, dayHidden = {}) {
   return day.exercises.reduce((sum, ex) => sum + (hidden.has(ex.id) ? 1 : 0), 0);
 }
 
-export function getDayExercises(day, dayExtras = {}, dayHidden = {}) {
+export function hasCustomDayOrder(day, dayOrder = {}) {
+  if (!day || !Array.isArray(dayOrder?.[day.id]) || dayOrder[day.id].length === 0) return false;
+  return true;
+}
+
+export function getDayExercises(day, dayExtras = {}, dayHidden = {}, dayOrder = {}) {
   if (!day) return [];
   const hidden = Array.isArray(dayHidden?.[day.id]) ? new Set(dayHidden[day.id]) : new Set();
   const base = day.exercises
@@ -1533,7 +1645,16 @@ export function getDayExercises(day, dayExtras = {}, dayHidden = {}) {
       isCustomAdded: true
     });
   }
-  return base;
+
+  const orderList = Array.isArray(dayOrder?.[day.id]) ? dayOrder[day.id] : null;
+  if (!orderList || orderList.length === 0) return base;
+
+  const orderIndex = new Map(orderList.map((id, idx) => [id, idx]));
+  return [...base].sort((a, b) => {
+    const ia = orderIndex.has(a.id) ? orderIndex.get(a.id) : 9999;
+    const ib = orderIndex.has(b.id) ? orderIndex.get(b.id) : 9999;
+    return ia - ib;
+  });
 }
 
 export function resolveExerciseForReadiness(exercise, readinessKey = 'fresh') {

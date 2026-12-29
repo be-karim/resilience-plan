@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resilience-plan-v6';
+const CACHE_NAME = 'resilience-plan-v7';
 
 const APP_SHELL = [
   './',

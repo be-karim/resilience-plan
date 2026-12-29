@@ -18,6 +18,7 @@ export function createEmptyState(selectedDayId = 'day-1') {
     selectedDayId: VALID_DAY_IDS.includes(selectedDayId) ? selectedDayId : 'day-1',
     dayExtras: {},
     dayHidden: {},
+    dayOrder: {},
     checkIns: {},
     logs: {},
     exerciseHistory: {}
@@ -90,6 +91,20 @@ export function validateImportedState(raw) {
         if (!clean.includes(id)) clean.push(id);
       }
       if (clean.length > 0) next.dayHidden[dayId] = clean;
+    }
+  }
+
+  if (raw.dayOrder !== undefined && !isPlainObject(raw.dayOrder)) {
+    throw new Error('Übungs-Reihenfolge im Backup ist beschädigt. Bitte wähle eine gültige JSON-Datei.');
+  }
+  if (isPlainObject(raw.dayOrder)) {
+    for (const [dayId, ids] of Object.entries(raw.dayOrder)) {
+      if (!VALID_DAY_IDS.includes(dayId) || !Array.isArray(ids)) continue;
+      const clean = [];
+      for (const id of sanitizeStringArray(ids, 20, 60)) {
+        if (!clean.includes(id)) clean.push(id);
+      }
+      if (clean.length > 0) next.dayOrder[dayId] = clean;
     }
   }
 

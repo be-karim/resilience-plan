@@ -4,6 +4,7 @@ import {
   WARMUP_BLOCK,
   getDayExercises,
   getHiddenBaseCount,
+  hasCustomDayOrder,
   resolveExerciseForReadiness
 } from './data/plan.js';
 import { getLocalDateKey } from './storage/adapter.js';
@@ -40,6 +41,7 @@ const loadResult = adapter.loadState();
 let state = loadResult.state;
 let activeTab = HASH_TAB[window.location.hash] || 'today';
 let warmupOpen = false;
+let reorderMode = false;
 let storageNotice = loadResult.warning || '';
 let toastTimer = null;
 let modalHistoryDepth = 0;
@@ -256,8 +258,28 @@ function formatTodayHeader() {
 
 function countDoneForDay(day, dateKey = todayKey()) {
   const dayLog = state.logs[dateKey] || {};
-  const list = getDayExercises(day, state.dayExtras, state.dayHidden);
+  const list = getDayExercises(day, state.dayExtras, state.dayHidden, state.dayOrder);
   return list.reduce((sum, ex) => sum + (dayLog[ex.id]?.done ? 1 : 0), 0);
+}
+
+function shortExLabel(name) {
+  const clean = String(name || '').replace(/\(.*?\)/g, '').trim();
+  return clean.length > 16 ? `${clean.slice(0, 15).trim()}…` : clean;
+}
+
+function moveExerciseInDay(dayId, fromIdx, toIdx) {
+  const dayObj = PLAN_DAYS.find((d) => d.id === dayId);
+  if (!dayObj || fromIdx === toIdx) return;
+  const list = getDayExercises(dayObj, state.dayExtras, state.dayHidden, state.dayOrder);
+  if (fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
+  const ids = list.map((ex) => ex.id);
+  const [moved] = ids.splice(fromIdx, 1);
+  ids.splice(toIdx, 0, moved);
+  if (!state.dayOrder) state.dayOrder = {};
+  state.dayOrder[dayId] = ids;
+  persistState();
+  hapticSoft();
+  render();
 }
 
 function addExerciseToDay(dayId, ex) {
@@ -341,7 +363,12 @@ function restoreDayDefaults(dayId) {
     delete state.dayExtras[dayId];
     changed = true;
   }
+  if (state.dayOrder && state.dayOrder[dayId]) {
+    delete state.dayOrder[dayId];
+    changed = true;
+  }
   if (changed) {
+    reorderMode = false;
     persistState();
     render();
     showToast('Tag auf Standard zurückgesetzt');
@@ -411,6 +438,7 @@ function switchTab(nextTab, { pushHistory = true } = {}) {
     }
   }
   activeTab = nextTab;
+  reorderMode = false;
   if (nextTab === 'today') shouldCenterDayPill = true;
   render();
   window.scrollTo({ top: 0, behavior: 'auto' });
@@ -423,6 +451,7 @@ function selectDayByOffset(delta) {
   if (nextIdx < 0 || nextIdx >= PLAN_DAYS.length) return;
   const target = PLAN_DAYS[nextIdx];
   state.selectedDayId = target.id;
+  reorderMode = false;
   shouldCenterDayPill = true;
   persistState();
   hapticTap();
@@ -504,7 +533,7 @@ function renderTodayView(container) {
   let activePillEl = null;
 
   for (const day of PLAN_DAYS) {
-    const dayExList = getDayExercises(day, state.dayExtras, state.dayHidden);
+    const dayExList = getDayExercises(day, state.dayExtras, state.dayHidden, state.dayOrder);
     const doneCount = countDoneForDay(day);
     const isCurrent = day.id === currentDay.id;
     const pill = el('button', `day-pill${isCurrent ? ' is-active' : ''}${doneCount === dayExList.length ? ' is-complete' : ''}`);
@@ -515,6 +544,7 @@ function renderTodayView(container) {
     pill.addEventListener('click', () => {
       state.selectedDayId = day.id;
       libraryState.targetDayId = day.id;
+      reorderMode = false;
       shouldCenterDayPill = true;
       hapticSoft();
       persistState();
@@ -537,7 +567,7 @@ function renderTodayView(container) {
   }
 
   // 3. Kompakter Tages-Kopf
-  const currentExercises = getDayExercises(currentDay, state.dayExtras, state.dayHidden);
+  const currentExercises = getDayExercises(currentDay, state.dayExtras, state.dayHidden, state.dayOrder);
   const dayHero = el('section', 'day-hero');
   const heroTop = el('div', 'day-hero-top');
   heroTop.appendChild(el('span', 'section-eyebrow', `Tag ${currentDay.dayNumber} · ca. ${currentDay.estimatedMinutes} Min.`));
@@ -604,6 +634,130 @@ function renderTodayView(container) {
   wuAcc.appendChild(wuBody);
   container.appendChild(wuAcc);
 
+  // 4b. Übungs-Sprungnavigation + Reihenfolge-Schalter (Ziehen & ↑/↓)
+  if (currentExercises.length > 0) {
+    const jumpWrap = el('div', 'ex-jump-wrap');
+    const jumpBar = el('div', 'ex-jump-bar');
+    jumpBar.setAttribute('aria-label', 'Zu Übung springen');
+
+    currentExercises.forEach((exItem, idx) => {
+      const resolved = resolveExerciseForReadiness(exItem, readiness);
+      const exLog = getExerciseLog(exItem.id);
+      const jPill = el(
+        'button',
+        `ex-jump-pill${exLog.done ? ' is-done' : ''}`,
+        `${idx + 1}. ${shortExLabel(resolved.displayName)}${exLog.done ? ' ✓' : ''}`
+      );
+      jPill.type = 'button';
+      jPill.addEventListener('click', () => {
+        hapticSoft();
+        const cardEl = document.getElementById(`ex-card-${exItem.id}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          cardEl.classList.add('is-highlighted');
+          window.setTimeout(() => cardEl.classList.remove('is-highlighted'), 800);
+        }
+      });
+      jumpBar.appendChild(jPill);
+    });
+
+    const reorderToggle = el(
+      'button',
+      `reorder-toggle-btn${reorderMode ? ' is-active' : ''}`,
+      reorderMode ? 'Fertig' : '⇅ Sort.'
+    );
+    reorderToggle.type = 'button';
+    reorderToggle.setAttribute('aria-pressed', String(reorderMode));
+    reorderToggle.setAttribute('aria-label', reorderMode ? 'Sortieren beenden' : 'Übungsreihenfolge ändern');
+    reorderToggle.addEventListener('click', () => {
+      hapticSoft();
+      reorderMode = !reorderMode;
+      render();
+    });
+
+    jumpWrap.appendChild(jumpBar);
+    jumpWrap.appendChild(reorderToggle);
+    container.appendChild(jumpWrap);
+
+    if (reorderMode) {
+      const rPanel = el('section', 'panel-card reorder-panel');
+      rPanel.setAttribute('aria-label', 'Übungsreihenfolge anpassen');
+      rPanel.appendChild(el('p', 'reorder-hint', 'Ziehe am Griff ☰ oder nutze ↑ / ↓ für die Reihenfolge.'));
+      const rList = el('div', 'reorder-list');
+
+      currentExercises.forEach((exItem, idx) => {
+        const resolved = resolveExerciseForReadiness(exItem, readiness);
+        const row = el('div', 'reorder-row');
+        row.dataset.index = String(idx);
+
+        const handle = el('button', 'drag-handle', '☰');
+        handle.type = 'button';
+        handle.setAttribute('aria-label', `${resolved.displayName} ziehen`);
+
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const startIdx = idx;
+          let currentTargetIdx = startIdx;
+          row.classList.add('is-dragging');
+          handle.setPointerCapture(e.pointerId);
+          hapticTap();
+
+          const onMove = (ev) => {
+            const rows = Array.from(rList.querySelectorAll('.reorder-row'));
+            for (let i = 0; i < rows.length; i += 1) {
+              const rect = rows[i].getBoundingClientRect();
+              if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+                currentTargetIdx = i;
+                rows.forEach((r, rIdx) => r.classList.toggle('is-drop-target', rIdx === i && i !== startIdx));
+                break;
+              }
+            }
+          };
+
+          const onEnd = () => {
+            handle.removeEventListener('pointermove', onMove);
+            handle.removeEventListener('pointerup', onEnd);
+            handle.removeEventListener('pointercancel', onEnd);
+            row.classList.remove('is-dragging');
+            rList.querySelectorAll('.reorder-row').forEach((r) => r.classList.remove('is-drop-target'));
+            if (currentTargetIdx !== startIdx) {
+              moveExerciseInDay(currentDay.id, startIdx, currentTargetIdx);
+            }
+          };
+
+          handle.addEventListener('pointermove', onMove);
+          handle.addEventListener('pointerup', onEnd);
+          handle.addEventListener('pointercancel', onEnd);
+        });
+
+        const label = el('span', 'reorder-label', `${idx + 1}. ${resolved.displayName}`);
+        const arrows = el('div', 'reorder-arrows');
+
+        const upBtn = el('button', 'reorder-arrow-btn', '↑');
+        upBtn.type = 'button';
+        upBtn.disabled = idx === 0;
+        upBtn.setAttribute('aria-label', `${resolved.displayName} nach oben`);
+        upBtn.addEventListener('click', () => moveExerciseInDay(currentDay.id, idx, idx - 1));
+
+        const downBtn = el('button', 'reorder-arrow-btn', '↓');
+        downBtn.type = 'button';
+        downBtn.disabled = idx === currentExercises.length - 1;
+        downBtn.setAttribute('aria-label', `${resolved.displayName} nach unten`);
+        downBtn.addEventListener('click', () => moveExerciseInDay(currentDay.id, idx, idx + 1));
+
+        arrows.appendChild(upBtn);
+        arrows.appendChild(downBtn);
+        row.appendChild(handle);
+        row.appendChild(label);
+        row.appendChild(arrows);
+        rList.appendChild(row);
+      });
+
+      rPanel.appendChild(rList);
+      container.appendChild(rPanel);
+    }
+  }
+
   // 5. Luftige Übungskarten (Details & Logging per 1 Tipp aufklappbar)
   const exList = el('div', 'exercise-list');
   currentExercises.forEach((rawEx, idx) => {
@@ -614,6 +768,7 @@ function renderTodayView(container) {
     const logOpen = openLogIds.has(rawEx.id);
 
     const card = el('article', `exercise-card${log.done ? ' is-done' : ''}${resolved.isSwapped ? ' is-swapped' : ''}`);
+    card.id = `ex-card-${rawEx.id}`;
 
     // Kopfzeile
     const cardHead = el('div', 'ex-head');
@@ -837,11 +992,12 @@ function renderTodayView(container) {
 
   const hiddenCount = getHiddenBaseCount(currentDay, state.dayHidden);
   const extraCount = Array.isArray(state.dayExtras?.[currentDay.id]) ? state.dayExtras[currentDay.id].length : 0;
-  if (hiddenCount > 0 || extraCount > 0) {
+  const customOrder = hasCustomDayOrder(currentDay, state.dayOrder);
+  if (hiddenCount > 0 || extraCount > 0 || customOrder) {
     const restoreBtn = el(
       'button',
       'restore-defaults-btn',
-      hiddenCount > 0
+      hiddenCount > 0 || customOrder
         ? `Tag ${currentDay.dayNumber} auf Standard zurücksetzen`
         : `Zusatzübungen in Tag ${currentDay.dayNumber} zurücksetzen (${extraCount})`
     );
